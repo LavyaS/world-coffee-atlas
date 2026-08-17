@@ -1,0 +1,2294 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>World Coffee Atlas — An interactive atlas of the world's coffee</title>
+<meta name="description" content="An interactive encyclopedia of coffee: origins, regions, varieties, processing methods, roast profiles, flavour and brewing — mapped across the coffee belt.">
+<meta property="og:title" content="World Coffee Atlas">
+<meta property="og:description" content="An interactive atlas of the world's coffee.">
+<meta property="og:type" content="website">
+<link rel="canonical" href="/">
+<meta name="robots" content="index,follow">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"World Coffee Atlas","description":"An interactive encyclopedia of coffee origins, varieties, processing methods, flavour and brewing.","inLanguage":"en","potentialAction":{"@type":"SearchAction","target":"/#/explore?q={search_term_string}","query-input":"required name=search_term_string"}}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --espresso:#17110D; --coffee:#241812; --cream:#F4EFE6; --parchment:#E8DDCA;
+  --copper:#B8734C; --forest:#24382D; --charcoal:#111111;
+  --serif:"Cormorant Garamond",Iowan Old Style,Georgia,serif;
+  --sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --pad:clamp(20px,5vw,80px);
+  --rule:1px solid var(--line);
+  --ease:cubic-bezier(.22,.61,.36,1);
+}
+html[data-theme="dark"]{
+  --bg:#17110D; --bg2:#241812; --bg3:#1D1511; --fg:#F4EFE6; --fg-dim:#B7AA97;
+  --fg-faint:#7C7062; --line:rgba(244,239,230,.14); --line-soft:rgba(244,239,230,.07);
+  --accent:#C98A5F; --accent-deep:#B8734C; --leaf:#7FA98B; --panel:rgba(23,17,13,.78);
+}
+html[data-theme="light"]{
+  --bg:#EFE7D8; --bg2:#E8DDCA; --bg3:#F4EFE6; --fg:#1A130E; --fg-dim:#5C5044;
+  --fg-faint:#8A7D6D; --line:rgba(26,19,14,.16); --line-soft:rgba(26,19,14,.08);
+  --accent:#9C5A34; --accent-deep:#864B29; --leaf:#24382D; --panel:rgba(239,231,216,.85);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);
+  font-weight:300;line-height:1.6;overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;font-feature-settings:"kern","liga";
+  transition:background .5s var(--ease),color .5s var(--ease);
+}
+body.locked{overflow:hidden}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
+::selection{background:var(--accent);color:var(--bg)}
+/* ── grain ─────────────────────────────── */
+.grain{position:fixed;inset:-50%;z-index:9998;pointer-events:none;opacity:.045;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:grain 7s steps(6) infinite;mix-blend-mode:overlay}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-4%,3%)}40%{transform:translate(3%,-4%)}60%{transform:translate(-3%,-3%)}80%{transform:translate(4%,2%)}100%{transform:translate(0,0)}}
+/* ── typography ────────────────────────── */
+h1,h2,h3,h4{font-family:var(--serif);font-weight:400;letter-spacing:-.015em;line-height:.95;margin:0}
+.display{font-size:clamp(3.4rem,13vw,11rem);line-height:.82;letter-spacing:-.04em}
+.h1{font-size:clamp(2.6rem,7.5vw,6rem)}
+.h2{font-size:clamp(2rem,4.6vw,3.9rem);line-height:1}
+.h3{font-size:clamp(1.4rem,2.4vw,2.1rem);line-height:1.08}
+.serif-it{font-family:var(--serif);font-style:italic;font-weight:300}
+.eyebrow{font-family:var(--mono);font-size:.66rem;letter-spacing:.26em;text-transform:uppercase;color:var(--fg-faint)}
+.lede{font-size:clamp(1.05rem,1.5vw,1.3rem);color:var(--fg-dim);max-width:60ch;font-weight:300}
+.meta{font-family:var(--mono);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--fg-faint)}
+.num{font-family:var(--serif);font-size:clamp(3rem,9vw,7.5rem);line-height:.85;letter-spacing:-.04em}
+p{margin:0 0 1em}
+/* ── layout ────────────────────────────── */
+.wrap{padding-inline:var(--pad);max-width:1680px;margin-inline:auto}
+section{position:relative}
+.band{padding-block:clamp(64px,10vw,148px);border-top:var(--rule)}
+.band--flush{border-top:0}
+.sec-head{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-end;justify-content:space-between;margin-bottom:clamp(32px,5vw,64px)}
+.sec-head .lede{margin-top:18px}
+.rule{height:1px;background:var(--line);width:100%}
+/* ── reveal ────────────────────────────── */
+.rv{opacity:0;transform:translateY(26px);transition:opacity 1s var(--ease),transform 1s var(--ease)}
+.rv.in{opacity:1;transform:none}
+.rv[data-d="1"]{transition-delay:.08s}.rv[data-d="2"]{transition-delay:.16s}
+.rv[data-d="3"]{transition-delay:.24s}.rv[data-d="4"]{transition-delay:.32s}
+/* ── loader ────────────────────────────── */
+#loader{position:fixed;inset:0;z-index:10000;background:var(--espresso);color:var(--cream);
+  display:grid;place-items:center;transition:opacity .7s var(--ease),visibility .7s}
+#loader.done{opacity:0;visibility:hidden}
+.loader-in{text-align:center;display:grid;gap:26px;justify-items:center}
+.bean{width:54px;height:74px;animation:spin 2.6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loader-in .lg{font-family:var(--serif);font-size:1.6rem;letter-spacing:.42em;text-transform:uppercase;opacity:0;animation:fadein .8s .35s forwards}
+@keyframes fadein{to{opacity:1}}
+.bar{width:170px;height:1px;background:rgba(244,239,230,.2);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--copper);transition:width .3s linear}
+/* ── nav ───────────────────────────────── */
+header.nav{position:fixed;top:0;left:0;right:0;z-index:900;transition:all .45s var(--ease);
+  border-bottom:1px solid transparent}
+header.nav .inner{display:flex;align-items:center;gap:22px;padding:26px var(--pad);transition:padding .45s var(--ease)}
+header.nav.small{background:var(--panel);backdrop-filter:blur(18px) saturate(140%);border-bottom-color:var(--line)}
+header.nav.small .inner{padding-block:12px}
+.brand{font-family:var(--serif);font-size:1rem;letter-spacing:.34em;text-transform:uppercase;white-space:nowrap;margin-right:auto}
+.brand b{font-weight:400}
+nav.links{display:flex;gap:26px}
+nav.links a{font-family:var(--mono);font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--fg-dim);position:relative;padding-block:6px}
+nav.links a::after{content:"";position:absolute;left:0;bottom:0;height:1px;width:0;background:var(--accent);transition:width .4s var(--ease)}
+nav.links a:hover,nav.links a[aria-current="page"]{color:var(--fg)}
+nav.links a:hover::after,nav.links a[aria-current="page"]::after{width:100%}
+.nav-btn{display:inline-flex;align-items:center;gap:9px;background:none;border:var(--rule);
+  border-radius:999px;padding:8px 14px;cursor:pointer;font-family:var(--mono);font-size:.62rem;
+  letter-spacing:.16em;text-transform:uppercase;color:var(--fg-dim);transition:.3s var(--ease)}
+.nav-btn:hover{color:var(--fg);border-color:var(--accent)}
+.nav-btn kbd{font-family:var(--mono);font-size:.58rem;opacity:.6;border:1px solid var(--line);padding:1px 4px;border-radius:3px}
+.burger{display:none}
+@media(max-width:1080px){
+  nav.links{display:none}
+  .burger{display:inline-flex}
+  .kbdhint{display:none}
+}
+#drawer{position:fixed;inset:0;z-index:899;background:var(--bg);padding:96px var(--pad) 40px;
+  display:none;flex-direction:column;gap:6px;overflow-y:auto}
+#drawer.open{display:flex}
+#drawer a{font-family:var(--serif);font-size:2rem;padding-block:10px;border-bottom:1px solid var(--line-soft)}
+/* ── hero ──────────────────────────────── */
+.hero{height:100svh;min-height:600px;display:grid;align-items:center;position:relative;overflow:hidden;
+  border-bottom:var(--rule)}
+.hero-bg{position:absolute;inset:0;z-index:0}
+.hero-bg canvas{width:100%;height:100%;display:block}
+.hero-vig{position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(120% 80% at 70% 30%,transparent 20%,var(--bg) 88%)}
+.hero-in{position:relative;z-index:2;width:100%}
+.hero .display{mix-blend-mode:normal}
+.hero .display span{display:block}
+.hero-sub{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:baseline;margin-top:34px;border-top:var(--rule);padding-top:22px}
+.scroll-ind{position:absolute;bottom:28px;left:var(--pad);right:var(--pad);z-index:3;display:flex;
+  justify-content:space-between;align-items:center;gap:16px}
+.scroll-line{width:1px;height:46px;background:var(--line);position:relative;overflow:hidden}
+.scroll-line i{position:absolute;inset:0;background:var(--accent);animation:drip 2.4s var(--ease) infinite}
+@keyframes drip{0%{transform:translateY(-100%)}60%,100%{transform:translateY(100%)}}
+/* ── generic ui ────────────────────────── */
+.btn{display:inline-flex;align-items:center;gap:10px;border:var(--rule);background:none;cursor:pointer;
+  padding:13px 22px;border-radius:999px;font-family:var(--mono);font-size:.66rem;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--fg);transition:.35s var(--ease)}
+.btn:hover{background:var(--accent);border-color:var(--accent);color:#17110D;gap:16px}
+.btn--solid{background:var(--accent);border-color:var(--accent);color:#17110D}
+.btn--solid:hover{background:var(--accent-deep);border-color:var(--accent-deep);color:#17110D}
+.btn--sm{padding:8px 14px;font-size:.6rem}
+.chip{display:inline-flex;align-items:center;gap:7px;border:var(--rule);border-radius:999px;padding:6px 13px;
+  font-family:var(--mono);font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:var(--fg-dim);
+  background:none;cursor:pointer;transition:.28s var(--ease)}
+.chip:hover{color:var(--fg);border-color:var(--fg-faint)}
+.chip[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.tag{font-family:var(--mono);font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--fg-faint);border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+.badge{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:.55rem;
+  letter-spacing:.16em;text-transform:uppercase;color:var(--leaf)}
+.badge::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor}
+/* ── coffee cards ──────────────────────── */
+.grid{display:grid;gap:1px;background:var(--line-soft);border-block:var(--rule)}
+.grid--3{grid-template-columns:repeat(3,1fr)}
+.grid--4{grid-template-columns:repeat(4,1fr)}
+.grid--2{grid-template-columns:repeat(2,1fr)}
+@media(max-width:1180px){.grid--4{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:900px){.grid--3,.grid--4{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:620px){.grid--2,.grid--3,.grid--4{grid-template-columns:1fr}}
+.card{background:var(--bg);position:relative;display:flex;flex-direction:column;text-align:left;
+  border:0;cursor:pointer;padding:0;transition:background .5s var(--ease)}
+.card:hover{background:var(--bg2)}
+.card-art{aspect-ratio:4/3;overflow:hidden;position:relative;background:var(--bg2)}
+.card-art canvas{width:100%;height:100%;display:block;transition:transform 1.2s var(--ease)}
+.card:hover .card-art canvas{transform:scale(1.07)}
+.card-art .idx{position:absolute;top:12px;left:14px;font-family:var(--mono);font-size:.6rem;
+  letter-spacing:.14em;color:var(--fg-faint);z-index:2}
+.card-art .sc{position:absolute;top:10px;right:14px;font-family:var(--serif);font-size:1.5rem;z-index:2;color:var(--cream)}
+.card-body{padding:22px 22px 24px;display:flex;flex-direction:column;gap:10px;flex:1}
+.card-body h3{font-size:1.55rem}
+.card-country{font-family:var(--mono);font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
+.card-notes{color:var(--fg-dim);font-size:.9rem}
+.card-foot{margin-top:auto;padding-top:14px;border-top:1px solid var(--line-soft);display:flex;
+  gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.card-reveal{max-height:0;overflow:hidden;transition:max-height .55s var(--ease);color:var(--fg-dim);font-size:.82rem}
+.card:hover .card-reveal,.card:focus-visible .card-reveal{max-height:90px}
+/* ── sensory bars ──────────────────────── */
+.sens{display:grid;gap:12px}
+.sens-row{display:grid;grid-template-columns:96px 1fr 34px;gap:14px;align-items:center}
+.sens-row .lbl{font-family:var(--mono);font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;color:var(--fg-faint)}
+.sens-track{height:2px;background:var(--line);position:relative}
+.sens-track i{position:absolute;inset:0 auto 0 0;background:var(--accent);width:0;transition:width 1.2s var(--ease)}
+.sens-row .val{font-family:var(--mono);font-size:.66rem;color:var(--fg-dim);text-align:right}
+/* ── filters ───────────────────────────── */
+.filter-bar{position:sticky;top:62px;z-index:80;background:var(--panel);backdrop-filter:blur(16px);
+  border-block:var(--rule);padding:14px var(--pad);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.fgroup{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.fgroup > .meta{margin-right:4px}
+.range{-webkit-appearance:none;appearance:none;height:2px;background:var(--line);width:150px;outline:0}
+.range::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--accent);cursor:pointer}
+.range::-moz-range-thumb{width:13px;height:13px;border:0;border-radius:50%;background:var(--accent);cursor:pointer}
+.filter-panel{border-bottom:var(--rule);padding:0 var(--pad);max-height:0;overflow:hidden;transition:max-height .5s var(--ease)}
+.filter-panel.open{max-height:760px;padding-block:26px}
+.filter-panel .col{display:grid;gap:16px}
+.fp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:28px}
+/* ── search palette ────────────────────── */
+#palette{position:fixed;inset:0;z-index:1000;display:none;padding:12vh 16px 16px;justify-content:center;
+  background:rgba(10,7,5,.66);backdrop-filter:blur(6px)}
+#palette.open{display:flex}
+.pal{width:min(720px,100%);background:var(--bg2);border:var(--rule);border-radius:4px;overflow:hidden;
+  box-shadow:0 40px 120px rgba(0,0,0,.55);height:fit-content;max-height:76vh;display:flex;flex-direction:column;
+  animation:pal .35s var(--ease)}
+@keyframes pal{from{opacity:0;transform:translateY(-14px) scale(.985)}}
+.pal-in{display:flex;align-items:center;gap:14px;padding:20px 22px;border-bottom:var(--rule)}
+.pal-in input{flex:1;background:none;border:0;outline:0;font-family:var(--serif);font-size:1.55rem}
+.pal-in input::placeholder{color:var(--fg-faint)}
+.pal-res{overflow-y:auto;padding:8px}
+.pal-item{display:flex;gap:16px;align-items:center;width:100%;text-align:left;background:none;border:0;
+  padding:13px 15px;cursor:pointer;border-radius:3px}
+.pal-item:hover,.pal-item.on{background:var(--bg3)}
+.pal-item .t{font-family:var(--serif);font-size:1.18rem}
+.pal-item .s{font-family:var(--mono);font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:var(--fg-faint)}
+.pal-item .k{margin-left:auto;font-family:var(--mono);font-size:.55rem;letter-spacing:.14em;color:var(--accent);text-transform:uppercase}
+.pal-empty{padding:44px 22px;text-align:center;color:var(--fg-dim)}
+.pal-foot{border-top:var(--rule);padding:11px 18px;display:flex;gap:20px;flex-wrap:wrap}
+/* ── map ───────────────────────────────── */
+.map-shell{position:relative;border:var(--rule);background:var(--bg2);overflow:hidden}
+.map-shell svg{width:100%;height:auto;display:block;touch-action:manipulation}
+.grat{stroke:var(--line-soft);stroke-width:.5;fill:none}
+.belt{fill:var(--accent);opacity:.05}
+.belt-line{stroke:var(--accent);stroke-width:.4;stroke-dasharray:3 3;opacity:.42}
+.mk{cursor:pointer}
+.mk circle.dot{fill:var(--accent);transition:r .35s var(--ease),fill .35s var(--ease)}
+.mk circle.halo{fill:none;stroke:var(--accent);opacity:.45}
+.mk:hover circle.dot,.mk.on circle.dot{fill:var(--cream);r:5}
+.mk text{font-family:var(--mono);font-size:3.1px;letter-spacing:.5px;fill:var(--fg-dim);text-transform:uppercase;pointer-events:none}
+.mk:hover text{fill:var(--fg)}
+.map-tip{position:absolute;pointer-events:none;background:var(--bg);border:var(--rule);padding:14px 16px;
+  min-width:210px;opacity:0;transition:opacity .25s;z-index:5}
+.map-tip.show{opacity:1}
+.map-tip h4{font-size:1.3rem;margin-bottom:6px}
+.map-tip dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:8px 0 0;font-size:.72rem}
+.map-tip dt{font-family:var(--mono);font-size:.55rem;letter-spacing:.12em;text-transform:uppercase;color:var(--fg-faint)}
+.map-tip dd{margin:0;color:var(--fg-dim)}
+.map-legend{display:flex;gap:22px;flex-wrap:wrap;padding:14px 18px;border-top:var(--rule)}
+/* ── flavour wheel ─────────────────────── */
+.wheel-wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(24px,5vw,72px);align-items:center}
+@media(max-width:900px){.wheel-wrap{grid-template-columns:1fr}}
+.wheel svg{width:100%;height:auto;max-height:74vh}
+.seg{cursor:pointer;transition:opacity .35s var(--ease),transform .4s var(--ease);transform-origin:center;transform-box:fill-box}
+.seg:hover{opacity:.85}
+.wheel.has-sel .seg[data-off="1"]{opacity:.16}
+.wheel-lbl{font-family:var(--mono);font-size:3.4px;letter-spacing:.6px;text-transform:uppercase;pointer-events:none;fill:#17110D}
+.notes-list{display:flex;flex-wrap:wrap;gap:8px}
+/* ── process / timeline ────────────────── */
+.stage-rail{display:flex;gap:0;overflow-x:auto;border:var(--rule);scrollbar-width:thin}
+.stage{flex:1 0 128px;padding:20px 16px 22px;border-right:1px solid var(--line-soft);background:none;
+  cursor:pointer;text-align:left;transition:.4s var(--ease);position:relative}
+.stage:last-child{border-right:0}
+.stage:hover{background:var(--bg2)}
+.stage[aria-selected="true"]{background:var(--bg2)}
+.stage[aria-selected="true"]::before{content:"";position:absolute;left:0;top:0;height:2px;width:100%;background:var(--accent)}
+.stage .n{font-family:var(--mono);font-size:.58rem;color:var(--fg-faint);letter-spacing:.16em}
+.stage .t{font-family:var(--serif);font-size:1.15rem;margin-top:10px;line-height:1.05}
+.hscroll{display:flex;gap:1px;overflow-x:auto;scroll-snap-type:x mandatory;background:var(--line-soft);
+  border-block:var(--rule);padding-bottom:2px}
+.hscroll::-webkit-scrollbar{height:2px}
+.hscroll::-webkit-scrollbar-thumb{background:var(--accent)}
+.era{flex:0 0 min(400px,84vw);scroll-snap-align:start;background:var(--bg);padding:34px 30px 40px;display:grid;gap:12px;align-content:start}
+.era .yr{font-family:var(--serif);font-size:2.6rem;color:var(--accent)}
+/* ── tables / detail ───────────────────── */
+.dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1px;background:var(--line-soft);border:var(--rule)}
+.dl div{background:var(--bg);padding:18px 20px}
+.dl dt{font-family:var(--mono);font-size:.58rem;letter-spacing:.16em;text-transform:uppercase;color:var(--fg-faint);margin-bottom:8px}
+.dl dd{margin:0;font-family:var(--serif);font-size:1.35rem;line-height:1.15}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,72px)}
+@media(max-width:900px){.split{grid-template-columns:1fr}}
+.prose{max-width:64ch;color:var(--fg-dim)}
+.prose h3{color:var(--fg);margin:34px 0 12px}
+/* ── compare ───────────────────────────── */
+.cmp{width:100%;border-collapse:collapse;font-size:.86rem}
+.cmp th,.cmp td{border:1px solid var(--line);padding:14px 16px;text-align:left;vertical-align:top}
+.cmp th{font-family:var(--mono);font-size:.58rem;letter-spacing:.16em;text-transform:uppercase;color:var(--fg-faint);font-weight:400;width:150px}
+.cmp td .nm{font-family:var(--serif);font-size:1.3rem;line-height:1.1;display:block;margin-bottom:4px}
+.cmp-scroll{overflow-x:auto}
+/* ── quiz ──────────────────────────────── */
+.quiz{border:var(--rule);padding:clamp(26px,4vw,52px);background:var(--bg2)}
+.opt{display:block;width:100%;text-align:left;border:var(--rule);background:none;padding:16px 20px;
+  cursor:pointer;font-family:var(--serif);font-size:1.25rem;transition:.3s var(--ease)}
+.opt:hover{border-color:var(--accent);transform:translateX(6px)}
+.opt[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.qbar{height:1px;background:var(--line);margin-bottom:30px}
+.qbar i{display:block;height:1px;background:var(--accent);transition:width .5s var(--ease)}
+/* ── admin ─────────────────────────────── */
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.field{display:grid;gap:6px}
+.field label{font-family:var(--mono);font-size:.58rem;letter-spacing:.16em;text-transform:uppercase;color:var(--fg-faint)}
+.field input,.field select,.field textarea{background:var(--bg);border:var(--rule);padding:11px 13px;
+  font-size:.9rem;border-radius:2px;outline:0;width:100%}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent)}
+.err{color:#E0715C;font-family:var(--mono);font-size:.6rem;letter-spacing:.1em;text-transform:uppercase}
+.rowlist{display:grid;gap:1px;background:var(--line-soft);border:var(--rule)}
+.rowlist .r{background:var(--bg);padding:14px 18px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.rowlist .r .nm{font-family:var(--serif);font-size:1.15rem;margin-right:auto}
+/* ── states ────────────────────────────── */
+.state{padding:clamp(48px,9vw,110px) 0;text-align:center;display:grid;gap:16px;justify-items:center}
+.skel{background:linear-gradient(90deg,var(--bg2),var(--bg3),var(--bg2));background-size:200% 100%;
+  animation:sk 1.4s infinite;height:14px;border-radius:2px}
+@keyframes sk{to{background-position:-200% 0}}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(80px);z-index:1100;
+  background:var(--fg);color:var(--bg);padding:12px 22px;border-radius:999px;font-family:var(--mono);
+  font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;transition:transform .45s var(--ease)}
+.toast.show{transform:translateX(-50%) translateY(0)}
+/* ── footer ────────────────────────────── */
+footer{border-top:var(--rule);padding:clamp(56px,8vw,110px) var(--pad) 40px;background:var(--bg2)}
+.foot-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:40px}
+@media(max-width:900px){.foot-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.foot-grid{grid-template-columns:1fr}}
+.foot-grid ul{list-style:none;padding:0;margin:0;display:grid;gap:9px}
+.foot-grid a{color:var(--fg-dim);font-size:.88rem}
+.foot-grid a:hover{color:var(--accent)}
+.foot-bot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-top:60px;padding-top:22px;border-top:var(--rule)}
+.cmpbar{position:fixed;bottom:0;left:0;right:0;z-index:850;background:var(--panel);backdrop-filter:blur(18px);
+  border-top:var(--rule);padding:12px var(--pad);display:none;gap:14px;align-items:center;flex-wrap:wrap}
+.cmpbar.show{display:flex}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+  html{scroll-behavior:auto}
+  .rv{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<div id="loader">
+  <div class="loader-in">
+    <svg class="bean" viewBox="0 0 54 74" aria-hidden="true">
+      <ellipse cx="27" cy="37" rx="20" ry="33" fill="none" stroke="#B8734C" stroke-width="1.2"/>
+      <path d="M27 5 C13 22 41 52 27 69" fill="none" stroke="#F4EFE6" stroke-width="1.2"/>
+    </svg>
+    <div class="lg">World Coffee Atlas</div>
+    <div class="bar"><i id="loadbar"></i></div>
+  </div>
+</div>
+
+<header class="nav" id="nav">
+  <div class="inner">
+    <a href="#/" class="brand" aria-label="World Coffee Atlas, home">World <b>Coffee</b> Atlas</a>
+    <nav class="links" id="navlinks" aria-label="Primary"></nav>
+    <button class="nav-btn" id="searchbtn" aria-label="Open search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>Search</span><kbd class="kbdhint">⌘K</kbd></button>
+    <button class="nav-btn" id="themebtn" aria-label="Switch to light mode"><span id="themetxt">Dark</span></button>
+    <button class="nav-btn burger" id="burger" aria-expanded="false" aria-controls="drawer">Menu</button>
+  </div>
+</header>
+<div id="drawer" aria-label="Mobile navigation"></div>
+
+<main id="app" tabindex="-1"></main>
+
+<div class="cmpbar" id="cmpbar" role="region" aria-label="Comparison tray"></div>
+
+<footer>
+  <div class="foot-grid">
+    <div>
+      <div class="brand" style="margin:0 0 14px">World <b>Coffee</b> Atlas</div>
+      <p class="serif-it" style="font-size:1.5rem;max-width:22ch;line-height:1.2">Explore the bean behind the cup.</p>
+      <svg width="40" height="54" viewBox="0 0 54 74" style="margin-top:20px;opacity:.5" aria-hidden="true">
+        <ellipse cx="27" cy="37" rx="20" ry="33" fill="none" stroke="currentColor" stroke-width="1"/>
+        <path d="M27 5 C13 22 41 52 27 69" fill="none" stroke="currentColor" stroke-width="1">
+          <animate attributeName="d" dur="7s" repeatCount="indefinite"
+            values="M27 5 C13 22 41 52 27 69; M27 5 C41 22 13 52 27 69; M27 5 C13 22 41 52 27 69"/>
+        </path>
+      </svg>
+    </div>
+    <div><div class="eyebrow" style="margin-bottom:16px">Explore</div>
+      <ul><li><a href="#/explore">Coffees</a></li><li><a href="#/origins">Origins</a></li><li><a href="#/varieties">Varieties</a></li><li><a href="#/processing">Processing</a></li><li><a href="#/brewing">Brewing</a></li></ul></div>
+    <div><div class="eyebrow" style="margin-bottom:16px">Tools</div>
+      <ul><li><a href="#/flavor-wheel">Flavour wheel</a></li><li><a href="#/compare">Compare</a></li><li><a href="#/quiz">Find your coffee</a></li><li><a href="#/history">Timeline</a></li><li><a href="#/admin">Editor</a></li></ul></div>
+    <div><div class="eyebrow" style="margin-bottom:16px">About</div>
+      <ul><li><a href="#/about">About the atlas</a></li><li><a href="#/about#sources">Data sources</a></li><li><a href="#/about#privacy">Privacy</a></li><li><a href="#/about#terms">Terms</a></li></ul></div>
+  </div>
+  <div class="foot-bot">
+    <span class="meta">Editorial reference — not a shop</span>
+    <span class="meta">Sensory values are editorial estimates</span>
+  </div>
+</footer>
+
+<div id="palette" role="dialog" aria-modal="true" aria-label="Search the atlas">
+  <div class="pal">
+    <div class="pal-in">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" style="opacity:.5"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <input id="palinput" placeholder="Yirgacheffe, Geisha, washed, chocolate…" autocomplete="off" aria-label="Search coffees, origins, varieties, processes, flavours">
+      <button class="chip" id="palclose">Esc</button>
+    </div>
+    <div class="pal-res" id="palres"></div>
+    <div class="pal-foot"><span class="meta">↑↓ Move</span><span class="meta">↵ Open</span><span class="meta">Esc Close</span></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+/* ══════════════════════════════════════════════════════════════
+   DATA LAYER
+   Shape mirrors a PostgreSQL/Prisma schema: swapping this module
+   for `fetch('/api/coffees')` requires no UI changes.
+   Provenance policy: no farms, producers, or cupping scores are
+   invented. Entries are REGIONAL PROFILES (dataQuality:'editorial')
+   describing well-documented origin characteristics. Sensory
+   values 1–10 are editorial estimates, labelled as such in the UI.
+   ══════════════════════════════════════════════════════════════ */
+const SRC = {
+  scaa:{title:"Coffee Taster's Flavor Wheel",organization:"Specialty Coffee Association / World Coffee Research",url:"https://sca.coffee/research/coffee-tasters-flavor-wheel"},
+  wcr:{title:"Arabica Coffee Varieties",organization:"World Coffee Research",url:"https://varieties.worldcoffeeresearch.org/"},
+  ico:{title:"Trade statistics & producing-country data",organization:"International Coffee Organisation",url:"https://www.ico.org/"},
+  fao:{title:"FAOSTAT crop production",organization:"Food and Agriculture Organization of the UN",url:"https://www.fao.org/faostat/"},
+  cqi:{title:"Coffee processing & post-harvest guidance",organization:"Coffee Quality Institute",url:"https://www.coffeeinstitute.org/"}
+};
+
+const REGIONS = ["Africa","Asia","Central America","South America","Caribbean","Oceania"];
+
+const COUNTRIES = [
+  {slug:"ethiopia",name:"Ethiopia",continent:"Africa",tagline:"Birthplace of coffee",lat:8.5,lng:39.5,
+   intro:"Coffee arabica is native to Ethiopia's south-western forests, and the country still holds by far the widest genetic diversity of the species. Much of what is exported is grown in garden plots and semi-forest systems rather than plantations, which is why lots are usually described by region and washing station rather than by a single estate.",
+   climate:"Bimodal rains; harvest broadly October–January.",altitude:"1,400–2,300 m",
+   regions:["Yirgacheffe","Sidama","Guji","Harrar","Jimma","Limu","Kaffa"],
+   cultivars:["Ethiopian landrace ('heirloom')","74110 / 74112 selections","Kurume","Dega"],
+   processing:"Both washed and natural are long-established; natural processing dominates in Harrar and much of Guji.",
+   flavour:"Citrus, stone fruit, bergamot and jasmine in washed lots; blueberry, strawberry and cocoa in naturals.",
+   sources:[SRC.wcr,SRC.ico]},
+  {slug:"kenya",name:"Kenya",continent:"Africa",tagline:"Blackcurrant and structure",lat:0.3,lng:37.9,
+   intro:"Kenyan coffee is organised largely around smallholder cooperatives and their central factories, which pulp, ferment and wash lots before grading them by screen size. The SL selections made in the 1930s remain the backbone of the country's reputation for intense acidity.",
+   climate:"Main crop October–December, fly crop June–August.",altitude:"1,400–2,100 m",
+   regions:["Nyeri","Kirinyaga","Murang'a","Embu","Kiambu","Machakos"],
+   cultivars:["SL28","SL34","Ruiru 11","Batian","K7"],
+   processing:"Predominantly washed, often with a soak stage after fermentation.",
+   flavour:"Blackcurrant, tomato, grapefruit; dense body and high malic acidity.",
+   sources:[SRC.wcr,SRC.ico]},
+  {slug:"rwanda",name:"Rwanda",continent:"Africa",tagline:"Hills and washing stations",lat:-1.9,lng:29.9,
+   intro:"Rwanda's specialty sector was rebuilt around centralised washing stations from the early 2000s, allowing smallholders on steep hillsides to deliver cherry for careful wet processing.",
+   climate:"Harvest March–July.",altitude:"1,500–2,000 m",
+   regions:["Huye","Nyamasheke","Gakenke","Rulindo","Kirehe"],
+   cultivars:["Red Bourbon","Jackson","Mibirizi"],
+   processing:"Mostly washed with double sorting; naturals increasingly common.",
+   flavour:"Red apple, orange, floral top notes, silky body.",sources:[SRC.wcr]},
+  {slug:"burundi",name:"Burundi",continent:"Africa",tagline:"Bourbon on the ridgelines",lat:-3.4,lng:29.9,
+   intro:"Almost all Burundian coffee comes from very small plots delivered to hilltop washing stations. Lots are commonly traceable to a single station and a single day's collection.",
+   climate:"Harvest April–July.",altitude:"1,400–2,000 m",
+   regions:["Kayanza","Ngozi","Kirimiro","Muyinga"],
+   cultivars:["Red Bourbon","Jackson","Mibirizi"],
+   processing:"Washed with extended soak; some natural and honey lots.",
+   flavour:"Lemon, blackberry, floral, juicy acidity.",sources:[SRC.wcr]},
+  {slug:"tanzania",name:"Tanzania",continent:"Africa",tagline:"Kilimanjaro and the southern highlands",lat:-6.4,lng:34.9,
+   intro:"Arabica grows in the north around Kilimanjaro and Arusha and in the southern highlands near Mbeya, while robusta is grown around Lake Victoria.",
+   climate:"Harvest July–December depending on region.",altitude:"1,200–1,900 m",
+   regions:["Mbeya","Mbinga","Kilimanjaro","Arusha","Kigoma"],
+   cultivars:["Bourbon","Kent","N39","Blue Mountain selection"],
+   processing:"Predominantly washed.",flavour:"Blackcurrant, cocoa, citrus.",sources:[SRC.ico]},
+  {slug:"uganda",name:"Uganda",continent:"Africa",tagline:"Robusta's other homeland",lat:1.4,lng:32.3,
+   intro:"Uganda is one of the few places where Coffea canephora grows wild, and robusta still accounts for the large majority of national output. Arabica is grown on Mount Elgon and in the Rwenzori range.",
+   climate:"Two harvests in many areas.",altitude:"1,000–2,200 m",
+   regions:["Mount Elgon (Bugisu)","Rwenzori","West Nile","Lake Victoria crescent"],
+   cultivars:["Nganda & Erecta robusta","SL14","SL28","Kent"],
+   processing:"Robusta largely natural; Elgon arabica washed.",
+   flavour:"Robusta: cedar, dark cocoa, heavy body. Arabica: plum and brown sugar.",sources:[SRC.ico,SRC.fao]},
+  {slug:"colombia",name:"Colombia",continent:"South America",tagline:"Three cordilleras, year-round harvest",lat:4.6,lng:-74.1,
+   intro:"Coffee grows along three Andean ranges, which means somewhere in Colombia is almost always in harvest. National research body Cenicafé has released a series of leaf-rust-resistant cultivars now planted across much of the country.",
+   climate:"Main and mitaca (fly) crops; harvest varies by department.",altitude:"1,200–2,100 m",
+   regions:["Huila","Nariño","Cauca","Antioquia","Tolima","Quindío","Santander"],
+   cultivars:["Caturra","Castillo","Colombia","Typica","Bourbon","Tabi"],
+   processing:"Traditionally washed with overnight fermentation; honey and anaerobic lots now widespread.",
+   flavour:"Caramel, red apple, panela sweetness; brighter and more floral in Nariño and Huila.",
+   sources:[SRC.wcr,SRC.ico]},
+  {slug:"brazil",name:"Brazil",continent:"South America",tagline:"The volume and the pulp",lat:-15.8,lng:-47.9,
+   intro:"Brazil is the largest coffee producer in the world, growing both arabica and robusta (locally conilon). Comparatively low, flatter terrain allows mechanical harvesting and drying on patios, and Brazil is the home of pulped natural processing.",
+   climate:"Single harvest, roughly May–September.",altitude:"700–1,400 m",
+   regions:["Cerrado Mineiro","Sul de Minas","Mogiana","Chapada Diamantina","Espírito Santo"],
+   cultivars:["Mundo Novo","Catuai","Bourbon","Icatu","Obatã"],
+   processing:"Natural and pulped natural dominate; washed is a minority.",
+   flavour:"Peanut, milk chocolate, low acidity, heavy sweetness.",sources:[SRC.ico,SRC.fao]},
+  {slug:"peru",name:"Peru",continent:"South America",tagline:"Smallholder Andes",lat:-9.2,lng:-75.0,
+   intro:"Peruvian coffee is overwhelmingly smallholder and cooperative-organised, with a high share of certified organic production.",
+   climate:"Harvest May–September.",altitude:"1,200–2,000 m",
+   regions:["Cajamarca","Amazonas","San Martín","Cusco","Junín"],
+   cultivars:["Typica","Bourbon","Caturra","Catimor"],
+   processing:"Washed, sun-dried.",flavour:"Cocoa, almond, gentle citrus, clean body.",sources:[SRC.ico]},
+  {slug:"bolivia",name:"Bolivia",continent:"South America",tagline:"The Yungas",lat:-16.3,lng:-67.8,
+   intro:"Bolivian volumes are small and mostly grown in the Yungas valleys north-east of La Paz, where plots are tiny and access is difficult.",
+   climate:"Harvest June–September.",altitude:"1,400–1,900 m",
+   regions:["Caranavi","Yungas","Samaipata"],cultivars:["Typica","Caturra","Java","Geisha"],
+   processing:"Washed; growing number of naturals.",flavour:"Honey, orange blossom, tea-like clarity.",sources:[SRC.ico]},
+  {slug:"ecuador",name:"Ecuador",continent:"South America",tagline:"Equator, two slopes",lat:-1.8,lng:-78.2,
+   intro:"Small production split between the coastal range and the Andean south, where high altitude and cool nights suit slow-maturing lots.",
+   climate:"Harvest May–September in the south.",altitude:"1,200–2,000 m",
+   regions:["Loja","Pichincha","Zamora-Chinchipe","Manabí"],cultivars:["Typica","Bourbon","Sidra","Geisha"],
+   processing:"Washed and natural; experimental fermentations common.",flavour:"Floral, tropical fruit, delicate body.",sources:[SRC.wcr]},
+  {slug:"guatemala",name:"Guatemala",continent:"Central America",tagline:"Eight defined regions",lat:15.5,lng:-90.3,
+   intro:"Guatemala's national association defines distinct growing regions across volcanic and non-volcanic soils, from the dry valleys of Antigua to the cloud-forest slopes of Huehuetenango.",
+   climate:"Harvest December–April.",altitude:"1,300–2,000 m",
+   regions:["Antigua","Huehuetenango","Atitlán","Cobán","Fraijanes","Nuevo Oriente","San Marcos","Acatenango"],
+   cultivars:["Bourbon","Caturra","Catuai","Pache","Typica"],
+   processing:"Predominantly washed.",flavour:"Cocoa, baking spice, red apple, dense body.",sources:[SRC.ico,SRC.wcr]},
+  {slug:"costa-rica",name:"Costa Rica",continent:"Central America",tagline:"The micromill revolution",lat:9.9,lng:-84.1,
+   intro:"Only arabica may legally be planted. From the early 2000s producers began building their own small mills, which made honey processing and single-lot separation ordinary rather than exceptional.",
+   climate:"Harvest November–March.",altitude:"1,000–1,900 m",
+   regions:["Tarrazú","West Valley","Central Valley","Tres Ríos","Brunca","Orosi","Turrialba"],
+   cultivars:["Caturra","Catuai","Villa Sarchí","Geisha","Obatá"],
+   processing:"Washed plus a full spectrum of yellow, red and black honey; anaerobic lots common.",
+   flavour:"Brown sugar, citrus, tropical fruit in honeys.",sources:[SRC.wcr,SRC.cqi]},
+  {slug:"panama",name:"Panama",continent:"Central America",tagline:"Where Geisha found its stage",lat:8.5,lng:-80.8,
+   intro:"Production is tiny, concentrated in the highlands around Volcán Barú. Panamanian lots of the Geisha variety, first shown at national competition in 2004, reset international expectations of what arabica could taste like.",
+   climate:"Harvest December–March.",altitude:"1,200–1,900 m",
+   regions:["Boquete","Volcán","Renacimiento","Piedra de Candela"],
+   cultivars:["Geisha","Caturra","Catuai","Typica","Pacamara"],
+   processing:"Washed, natural and anaerobic, usually kept in very small separated lots.",
+   flavour:"Jasmine, bergamot, peach; tea-like body and long finish.",sources:[SRC.wcr]},
+  {slug:"honduras",name:"Honduras",continent:"Central America",tagline:"Central America's volume leader",lat:14.7,lng:-86.2,
+   intro:"Now the largest producer in Central America, with six officially recognised growing regions and a large smallholder base.",
+   climate:"Harvest November–April.",altitude:"1,100–1,700 m",
+   regions:["Marcala (Comayagua)","Copán","Opalaca","Montecillos","Agalta","El Paraíso"],
+   cultivars:["Catuai","Bourbon","Pacas","Lempira","Icatu"],
+   processing:"Washed; honey and natural growing.",flavour:"Caramel, hazelnut, orange, medium body.",sources:[SRC.ico]},
+  {slug:"el-salvador",name:"El Salvador",continent:"Central America",tagline:"Bourbon kept, Pacamara made",lat:13.7,lng:-89.2,
+   intro:"A high proportion of old Bourbon plantings survived here, and the Pacamara cultivar was developed by the national coffee institute in the 1950s.",
+   climate:"Harvest November–March.",altitude:"1,000–1,800 m",
+   regions:["Apaneca-Ilamatepec","Alotepec-Metapán","El Bálsamo-Quezaltepec","Chichontepec","Tecapa-Chinameca","Cacahuatique"],
+   cultivars:["Bourbon","Pacas","Pacamara"],processing:"Washed, honey.",
+   flavour:"Milk chocolate, apricot, soft acidity.",sources:[SRC.wcr]},
+  {slug:"nicaragua",name:"Nicaragua",continent:"Central America",tagline:"Northern cloud forest",lat:12.9,lng:-85.2,
+   intro:"Growing is concentrated in the cool, misty north, with a strong cooperative sector around Jinotega and Nueva Segovia.",
+   climate:"Harvest December–March.",altitude:"1,100–1,700 m",
+   regions:["Jinotega","Nueva Segovia","Matagalpa","Madriz"],
+   cultivars:["Caturra","Bourbon","Catuai","Maragogipe","Java"],
+   processing:"Washed and honey.",flavour:"Cocoa, citrus, nougat.",sources:[SRC.ico]},
+  {slug:"mexico",name:"Mexico",continent:"Central America",tagline:"Shade and altitude in the south",lat:19.4,lng:-99.1,
+   intro:"Most Mexican coffee is grown by smallholders in the southern states under shade, with a large organic and cooperative share.",
+   climate:"Harvest November–March.",altitude:"900–1,700 m",
+   regions:["Chiapas","Oaxaca","Veracruz","Puebla","Guerrero"],
+   cultivars:["Typica","Bourbon","Caturra","Mundo Novo","Garnica"],
+   processing:"Washed.",flavour:"Almond, cocoa, mild citrus, light body.",sources:[SRC.ico]},
+  {slug:"jamaica",name:"Jamaica",continent:"Caribbean",tagline:"A protected mountain name",lat:18.1,lng:-77.3,
+   intro:"Blue Mountain is a legally defined designation covering a small area of eastern Jamaica above roughly 900 m; certification is administered by national authorities.",
+   climate:"Harvest August–March, mist-cooled slopes.",altitude:"900–1,700 m",
+   regions:["Blue Mountains","St Andrew","Portland","St Thomas"],
+   cultivars:["Typica (Blue Mountain selection)"],processing:"Washed, carefully sorted.",
+   flavour:"Mild, nutty, low acidity, smooth and clean.",sources:[SRC.ico]},
+  {slug:"indonesia",name:"Indonesia",continent:"Asia",tagline:"Wet-hulled islands",lat:-2.5,lng:118.0,
+   intro:"Coffee is grown across Sumatra, Java, Sulawesi, Bali, Flores and Papua. Giling basah — wet hulling at high moisture — is the signature Sumatran method and gives green beans their characteristic blue-green colour.",
+   climate:"Harvest varies by island; humid year-round.",altitude:"900–1,700 m",
+   regions:["Aceh (Gayo)","North Sumatra (Lintong)","Java (Ijen)","Sulawesi (Toraja)","Bali (Kintamani)","Flores"],
+   cultivars:["Typica-derived Java","Ateng","Tim Tim","S795","Sigararutang"],
+   processing:"Wet-hulled (giling basah), washed on Java, natural in Bali.",
+   flavour:"Cedar, tobacco, dark chocolate, herbal; syrupy body and very low acidity.",sources:[SRC.cqi,SRC.ico]},
+  {slug:"vietnam",name:"Vietnam",continent:"Asia",tagline:"Robusta at scale",lat:14.1,lng:108.3,
+   intro:"Vietnam is the world's largest robusta producer, centred on the basalt plateau of the Central Highlands. Arabica is a small share, grown mainly around Da Lat and Son La.",
+   climate:"Harvest October–January.",altitude:"500–1,600 m",
+   regions:["Dak Lak","Lam Dong (Da Lat)","Gia Lai","Son La","Quang Tri"],
+   cultivars:["Robusta (TR selections)","Catimor","Bourbon","Typica"],
+   processing:"Robusta mostly natural; arabica washed and honey.",
+   flavour:"Robusta: dark cocoa, cereal, heavy body. Arabica: plum, cane sugar.",sources:[SRC.ico,SRC.fao]},
+  {slug:"india",name:"India",continent:"Asia",tagline:"Grown under shade, aged in monsoon",lat:20.6,lng:78.9,
+   intro:"Indian coffee is grown almost entirely under two-tier shade in the Western Ghats, frequently intercropped with pepper and cardamom. Monsooned Malabar is a deliberate post-harvest exposure of green coffee to monsoon winds, a practice that reproduces the effect of long historical sea voyages.",
+   climate:"Harvest November–February.",altitude:"700–1,600 m",
+   regions:["Chikmagalur","Coorg (Kodagu)","Baba Budangiri","Wayanad","Araku Valley","Nilgiris"],
+   cultivars:["S795","Kent","Cauvery (Catimor)","Selection 9","Robusta"],
+   processing:"Washed, natural, and monsooning as a post-harvest treatment.",
+   flavour:"Spice, nut, low acidity; monsooned lots are muted, earthy and very heavy-bodied.",sources:[SRC.ico]},
+  {slug:"yemen",name:"Yemen",continent:"Asia",tagline:"The first coffee trade",lat:15.6,lng:47.9,
+   intro:"Yemen was the first place coffee was cultivated commercially and the port of Mokha gave its name to a style of coffee. Terraced plots are small, dry and often irrigated by hand.",
+   climate:"Harvest October–December; very dry.",altitude:"1,500–2,400 m",
+   regions:["Haraz","Bani Matar","Yafe","Ismaili"],
+   cultivars:["Yemeni landraces (Udaini, Dawairi, Tuffahi)"],processing:"Natural, dried on rooftops.",
+   flavour:"Dried fruit, cardamom, cocoa, winey depth.",sources:[SRC.wcr]},
+  {slug:"papua-new-guinea",name:"Papua New Guinea",continent:"Oceania",tagline:"Garden coffee in the highlands",lat:-6.3,lng:143.9,
+   intro:"Most production comes from smallholder 'garden' plots in the highlands, with a smaller share from larger estates, descended largely from Jamaican Typica plantings.",
+   climate:"Harvest April–September.",altitude:"1,300–1,900 m",
+   regions:["Eastern Highlands","Western Highlands","Simbu","Jiwaka"],
+   cultivars:["Typica (Blue Mountain lineage)","Arusha","Bourbon"],
+   processing:"Washed.",flavour:"Tropical fruit, brown spice, rounded body.",sources:[SRC.ico]},
+  {slug:"hawaii",name:"Hawaii (USA)",continent:"Oceania",tagline:"Volcanic slopes, afternoon cloud",lat:19.6,lng:-155.5,
+   intro:"The Kona belt on Hualālai and Mauna Loa has a rare rhythm of sunny mornings and cloudy afternoons. Production is small and labour costs are high, so lots are picked and sorted by hand.",
+   climate:"Harvest August–January.",altitude:"250–900 m",
+   regions:["Kona","Ka'u","Maui","Kauai","Puna"],cultivars:["Kona Typica","Caturra","Catuai"],
+   processing:"Washed.",flavour:"Butter, milk chocolate, light citrus, soft acidity.",sources:[SRC.ico]}
+];
+
+const V = (acidity,body,sweetness,aroma)=>({acidity,body,sweetness,aroma});
+const c = (o)=>Object.assign({species:"Arabica",dataQuality:"editorial",sources:[SRC.wcr,SRC.ico]},o);
+
+const COFFEES = [
+  c({id:"ethiopia-yirgacheffe-washed",name:"Yirgacheffe Washed",country:"ethiopia",region:"Yirgacheffe",variety:"Ethiopian landrace",processing:"Washed",roast:"Light",altitude:{min:1750,max:2200,unit:"m"},harvest:"October–January",flavorNotes:["Lemon","Bergamot","Jasmine","Black tea"],...V(9,4,6,9),blurb:"The reference point for delicate washed African coffee: high, cool slopes and careful fermentation give a cup that reads more like citrus tea than a roasted drink."}),
+  c({id:"ethiopia-yirgacheffe-natural",name:"Yirgacheffe Natural",country:"ethiopia",region:"Yirgacheffe",variety:"Ethiopian landrace",processing:"Natural",roast:"Light",altitude:{min:1750,max:2200,unit:"m"},harvest:"October–January",flavorNotes:["Blueberry","Strawberry","Cocoa","Rosewater"],...V(8,6,9,9),blurb:"Cherries dried whole on raised beds, turned by hand. The fruit sugars stay with the seed and push the cup towards jam and berry."}),
+  c({id:"ethiopia-sidama-natural",name:"Sidama Natural",country:"ethiopia",region:"Sidama",variety:"Ethiopian landrace",processing:"Natural",roast:"Light",altitude:{min:1600,max:2100,unit:"m"},harvest:"October–January",flavorNotes:["Blueberry","Dark chocolate","Winey","Apricot"],...V(7,7,9,8),blurb:"Broader and heavier than Yirgacheffe, with a winey depth that carries well into milk."}),
+  c({id:"ethiopia-guji-natural",name:"Guji Natural",country:"ethiopia",region:"Guji",variety:"Ethiopian landrace",processing:"Natural",roast:"Light",altitude:{min:1800,max:2300,unit:"m"},harvest:"October–January",flavorNotes:["Peach","Raspberry","Floral","Honey"],...V(8,6,9,9),blurb:"Guji separated from Sidama as its own designation and now supplies some of the most aromatic naturals in the country."}),
+  c({id:"ethiopia-harrar-natural",name:"Harrar Natural",country:"ethiopia",region:"Harrar",variety:"Ethiopian landrace",processing:"Natural",roast:"Medium",altitude:{min:1500,max:2100,unit:"m"},harvest:"October–February",flavorNotes:["Blueberry","Spice","Dried fruit","Cocoa"],...V(6,7,8,8),blurb:"Dry-processed in the eastern highlands, historically shipped through the walled city of Harar. Rustic, fruit-forward and wine-like."}),
+  c({id:"ethiopia-limu-washed",name:"Limu Washed",country:"ethiopia",region:"Limu",variety:"Ethiopian landrace",processing:"Washed",roast:"Light",altitude:{min:1400,max:1900,unit:"m"},harvest:"November–January",flavorNotes:["Lime","Honey","Floral","Almond"],...V(8,5,7,7),blurb:"Softer and rounder than Yirgacheffe, with a balanced sweetness that suits filter and milk alike."}),
+  c({id:"ethiopia-jimma-washed",name:"Jimma Washed",country:"ethiopia",region:"Jimma",variety:"Ethiopian landrace",processing:"Washed",roast:"Medium",altitude:{min:1400,max:1900,unit:"m"},harvest:"November–January",flavorNotes:["Citrus","Herbal","Cocoa","Cane sugar"],...V(7,6,6,6),blurb:"From the forested south-west, close to arabica's wild range. Earthier and more herbal than the eastern washed regions."}),
+
+  c({id:"kenya-nyeri-sl28",name:"Nyeri SL28 Washed",country:"kenya",region:"Nyeri",variety:"SL28",processing:"Washed",roast:"Light",altitude:{min:1700,max:2000,unit:"m"},harvest:"October–December",flavorNotes:["Blackcurrant","Grapefruit","Tomato","Brown sugar"],...V(10,7,7,8),blurb:"Red volcanic soil, a cool dry season and a long soak after fermentation. The result is the most structurally intense acidity in commercial coffee."}),
+  c({id:"kenya-kirinyaga-sl34",name:"Kirinyaga SL34 Washed",country:"kenya",region:"Kirinyaga",variety:"SL34",processing:"Washed",roast:"Light",altitude:{min:1600,max:1900,unit:"m"},harvest:"October–December",flavorNotes:["Blackberry","Plum","Molasses","Citrus"],...V(9,7,8,8),blurb:"SL34 tolerates rain better than SL28 and generally cups a shade rounder and darker in fruit."}),
+  c({id:"rwanda-huye-bourbon",name:"Huye Red Bourbon Washed",country:"rwanda",region:"Huye",variety:"Red Bourbon",processing:"Washed",roast:"Light",altitude:{min:1700,max:2000,unit:"m"},harvest:"March–July",flavorNotes:["Red apple","Orange","Floral","Caramel"],...V(8,5,8,8),blurb:"Careful double sorting at hillside washing stations gives a very clean cup with a silky, tea-like weight."}),
+  c({id:"burundi-kayanza-bourbon",name:"Kayanza Bourbon Washed",country:"burundi",region:"Kayanza",variety:"Red Bourbon",processing:"Washed",roast:"Light",altitude:{min:1700,max:2000,unit:"m"},harvest:"April–July",flavorNotes:["Lemon","Blackberry","Jasmine","Honey"],...V(9,5,8,8),blurb:"An extended soak in cool mountain water sharpens the acidity without stripping the sweetness."}),
+  c({id:"tanzania-mbeya-washed",name:"Mbeya Highlands Washed",country:"tanzania",region:"Mbeya",variety:"Bourbon",processing:"Washed",roast:"Medium",altitude:{min:1400,max:1900,unit:"m"},harvest:"July–December",flavorNotes:["Blackcurrant","Cocoa","Orange","Toffee"],...V(8,6,7,7),blurb:"The southern highlands sit close to Malawi and Zambia and share their bright, cocoa-edged profile."}),
+  c({id:"uganda-elgon-washed",name:"Mount Elgon Washed",country:"uganda",region:"Mount Elgon (Bugisu)",variety:"SL14 / Kent",processing:"Washed",roast:"Medium",altitude:{min:1600,max:2200,unit:"m"},harvest:"October–February",flavorNotes:["Plum","Brown sugar","Cocoa","Grapefruit"],...V(7,6,7,6),blurb:"Volcanic Elgon soils on the Kenyan border produce Uganda's most structured arabica."}),
+  c({id:"uganda-robusta-natural",name:"Ugandan Robusta Natural",country:"uganda",region:"Lake Victoria crescent",species:"Robusta",variety:"Nganda",processing:"Natural",roast:"Medium-dark",altitude:{min:1000,max:1500,unit:"m"},harvest:"November–February",flavorNotes:["Dark cocoa","Cedar","Peanut","Molasses"],...V(3,9,6,5),blurb:"Grown where the species occurs wild. Dense, low-acid and built for espresso crema."}),
+
+  c({id:"colombia-huila-washed",name:"Huila Washed",country:"colombia",region:"Huila",variety:"Caturra",processing:"Washed",roast:"Medium",altitude:{min:1500,max:1900,unit:"m"},harvest:"April–June & October–December",flavorNotes:["Red apple","Caramel","Panela","Citrus"],...V(8,6,8,7),blurb:"Colombia's most-planted specialty department: high, steep and reliably sweet."}),
+  c({id:"colombia-narino-washed",name:"Nariño Washed",country:"colombia",region:"Nariño",variety:"Caturra",processing:"Washed",roast:"Light",altitude:{min:1800,max:2100,unit:"m"},harvest:"May–August",flavorNotes:["Lime","Peach","Floral","Cane sugar"],...V(9,5,8,8),blurb:"Warm days and very cold nights close to the Ecuadorian border slow cherry maturation and sharpen acidity."}),
+  c({id:"colombia-cauca-honey",name:"Cauca Honey",country:"colombia",region:"Cauca",variety:"Castillo",processing:"Honey",roast:"Medium",altitude:{min:1600,max:2000,unit:"m"},harvest:"April–June",flavorNotes:["Red berry","Brown sugar","Nectarine","Cocoa nib"],...V(7,7,9,8),blurb:"Leaving mucilage on the parchment during drying trades some clarity for a thicker, sweeter cup."}),
+  c({id:"colombia-antioquia-castillo",name:"Antioquia Castillo Washed",country:"colombia",region:"Antioquia",variety:"Castillo",processing:"Washed",roast:"Medium",altitude:{min:1400,max:1800,unit:"m"},harvest:"September–December",flavorNotes:["Milk chocolate","Almond","Orange","Caramel"],...V(7,7,8,6),blurb:"Castillo was bred by Cenicafé for rust resistance and now underpins much of Colombia's supply."}),
+  c({id:"brazil-cerrado-natural",name:"Cerrado Mineiro Natural",country:"brazil",region:"Cerrado Mineiro",variety:"Mundo Novo",processing:"Natural",roast:"Medium-dark",altitude:{min:900,max:1250,unit:"m"},harvest:"May–September",flavorNotes:["Peanut","Milk chocolate","Caramel","Toasted almond"],...V(4,8,8,6),blurb:"A designated origin with flat terrain, a clear dry season and patio drying. The default espresso base for much of the world."}),
+  c({id:"brazil-sul-de-minas-pulped",name:"Sul de Minas Pulped Natural",country:"brazil",region:"Sul de Minas",variety:"Yellow Bourbon",processing:"Honey",roast:"Medium",altitude:{min:900,max:1300,unit:"m"},harvest:"May–September",flavorNotes:["Hazelnut","Caramel","Red grape","Cocoa"],...V(5,8,9,7),blurb:"Pulped natural — skin removed, mucilage kept — was developed here and is the ancestor of every honey process."}),
+  c({id:"brazil-mogiana-natural",name:"Mogiana Natural",country:"brazil",region:"Mogiana",variety:"Catuai",processing:"Natural",roast:"Medium",altitude:{min:900,max:1200,unit:"m"},harvest:"May–September",flavorNotes:["Dark chocolate","Walnut","Dried fig","Vanilla"],...V(4,8,8,6),blurb:"Older plantings on the São Paulo–Minas border, known for depth rather than brightness."}),
+  c({id:"peru-cajamarca-washed",name:"Cajamarca Washed",country:"peru",region:"Cajamarca",variety:"Typica",processing:"Washed",roast:"Medium",altitude:{min:1600,max:2000,unit:"m"},harvest:"May–September",flavorNotes:["Cocoa","Almond","Orange","Honey"],...V(7,6,7,6),blurb:"Clean, gentle and widely available as certified organic — an easy everyday filter coffee."}),
+  c({id:"bolivia-caranavi-washed",name:"Caranavi Washed",country:"bolivia",region:"Caranavi",variety:"Typica",processing:"Washed",roast:"Light",altitude:{min:1500,max:1750,unit:"m"},harvest:"June–September",flavorNotes:["Honey","Orange blossom","Green apple","Shortbread"],...V(8,5,8,7),blurb:"Very small volumes from the Yungas valleys, prized for tea-like clarity."}),
+  c({id:"ecuador-loja-geisha",name:"Loja Geisha Washed",country:"ecuador",region:"Loja",variety:"Geisha",processing:"Washed",roast:"Light",altitude:{min:1700,max:2000,unit:"m"},harvest:"June–September",flavorNotes:["Jasmine","Lime","White peach","Honeysuckle"],...V(9,4,7,10),blurb:"Southern Ecuador's altitude and cool nights suit Geisha's slow ripening and aromatic intensity."}),
+
+  c({id:"guatemala-antigua-washed",name:"Antigua Washed",country:"guatemala",region:"Antigua",variety:"Bourbon",processing:"Washed",roast:"Medium",altitude:{min:1500,max:1700,unit:"m"},harvest:"January–March",flavorNotes:["Cocoa","Baking spice","Red apple","Toffee"],...V(7,8,8,7),blurb:"A high valley ringed by three volcanoes, with pumice-rich soil that holds moisture through the dry season."}),
+  c({id:"guatemala-huehuetenango-washed",name:"Huehuetenango Washed",country:"guatemala",region:"Huehuetenango",variety:"Caturra",processing:"Washed",roast:"Light",altitude:{min:1600,max:2000,unit:"m"},harvest:"January–April",flavorNotes:["Lime","Plum","Honey","Milk chocolate"],...V(9,6,8,7),blurb:"Dry winds off the Tehuantepec plain keep frost away, letting coffee grow higher here than anywhere else in the country."}),
+  c({id:"guatemala-atitlan-washed",name:"Atitlán Washed",country:"guatemala",region:"Atitlán",variety:"Bourbon",processing:"Washed",roast:"Medium",altitude:{min:1400,max:1800,unit:"m"},harvest:"December–March",flavorNotes:["Cocoa","Citrus","Nutmeg","Brown sugar"],...V(8,7,7,7),blurb:"Lakeside slopes with mineral-rich volcanic soil and a strong afternoon wind off the water."}),
+  c({id:"costa-rica-tarrazu-honey",name:"Tarrazú Yellow Honey",country:"costa-rica",region:"Tarrazú",variety:"Caturra",processing:"Honey",roast:"Medium",altitude:{min:1400,max:1900,unit:"m"},harvest:"December–March",flavorNotes:["Brown sugar","Apricot","Orange","Almond"],...V(8,7,9,8),blurb:"Yellow honey keeps a thin layer of mucilage and dries fast, adding sweetness while holding on to clarity."}),
+  c({id:"costa-rica-west-valley-anaerobic",name:"West Valley Anaerobic Honey",country:"costa-rica",region:"West Valley",variety:"Villa Sarchí",processing:"Anaerobic",roast:"Light",altitude:{min:1300,max:1700,unit:"m"},harvest:"December–March",flavorNotes:["Tropical fruit","Rum","Strawberry","Cinnamon"],...V(8,7,9,9),blurb:"Sealed-tank fermentation before drying, with time and temperature logged. Intense, polarising and unmistakably modern."}),
+  c({id:"panama-boquete-geisha-natural",name:"Boquete Geisha Natural",country:"panama",region:"Boquete",variety:"Geisha",processing:"Natural",roast:"Light",altitude:{min:1500,max:1800,unit:"m"},harvest:"December–March",flavorNotes:["Jasmine","Bergamot","Peach","Tropical fruit"],...V(9,5,9,10),blurb:"The cup that changed the market's sense of what arabica could be. Perfumed, layered, and best brewed gently."}),
+  c({id:"panama-boquete-geisha-washed",name:"Boquete Geisha Washed",country:"panama",region:"Boquete",variety:"Geisha",processing:"Washed",roast:"Light",altitude:{min:1500,max:1800,unit:"m"},harvest:"December–March",flavorNotes:["Bergamot","Jasmine","White grape","Lemon"],...V(9,4,7,10),blurb:"Washing strips the fruit layer away and leaves the variety's floral aromatics standing alone."}),
+  c({id:"honduras-marcala-washed",name:"Marcala Washed",country:"honduras",region:"Marcala (Comayagua)",variety:"Catuai",processing:"Washed",roast:"Medium",altitude:{min:1300,max:1700,unit:"m"},harvest:"December–March",flavorNotes:["Caramel","Hazelnut","Orange","Cocoa"],...V(7,7,8,6),blurb:"Honduras's first protected designation of origin, in the highlands near the Salvadoran border."}),
+  c({id:"el-salvador-apaneca-pacamara",name:"Apaneca Pacamara Washed",country:"el-salvador",region:"Apaneca-Ilamatepec",variety:"Pacamara",processing:"Washed",roast:"Light",altitude:{min:1300,max:1700,unit:"m"},harvest:"December–March",flavorNotes:["Grapefruit","Apricot","Herbal","Butterscotch"],...V(8,7,8,8),blurb:"Enormous beans from a Pacas × Maragogipe cross, with a cup that swings between citrus and savoury herb."}),
+  c({id:"nicaragua-jinotega-washed",name:"Jinotega Washed",country:"nicaragua",region:"Jinotega",variety:"Caturra",processing:"Washed",roast:"Medium",altitude:{min:1200,max:1600,unit:"m"},harvest:"December–March",flavorNotes:["Cocoa","Nougat","Orange","Cane sugar"],...V(7,7,8,6),blurb:"Cloud-forest shade and cooperative wet mills; dependable, chocolate-leaning and forgiving to brew."}),
+  c({id:"mexico-chiapas-washed",name:"Chiapas Washed",country:"mexico",region:"Chiapas",variety:"Typica",processing:"Washed",roast:"Medium",altitude:{min:1200,max:1700,unit:"m"},harvest:"December–March",flavorNotes:["Almond","Cocoa","Lemon","Brown sugar"],...V(6,5,7,6),blurb:"Shade-grown near the Guatemalan border, light-bodied and gentle — a classic breakfast filter."}),
+  c({id:"jamaica-blue-mountain-washed",name:"Blue Mountain Washed",country:"jamaica",region:"Blue Mountains",variety:"Typica",processing:"Washed",roast:"Medium",altitude:{min:900,max:1700,unit:"m"},harvest:"August–March",flavorNotes:["Hazelnut","Cocoa","Cream","Mild citrus"],...V(5,6,7,6),blurb:"A legally protected mountain designation with famously exacting sorting. Mild by design, not by accident."}),
+
+  c({id:"indonesia-sumatra-wet-hulled",name:"Sumatra Gayo Wet-Hulled",country:"indonesia",region:"Aceh (Gayo)",variety:"Ateng / Tim Tim",processing:"Wet-hulled",roast:"Dark",altitude:{min:1200,max:1600,unit:"m"},harvest:"September–December",flavorNotes:["Cedar","Tobacco","Dark chocolate","Earth"],...V(3,10,6,7),blurb:"Giling basah hulls the parchment while the bean is still soft and wet, producing the syrupy body and savoury depth Sumatra is known for."}),
+  c({id:"indonesia-java-washed",name:"Java Estate Washed",country:"indonesia",region:"Java (Ijen)",variety:"Java (Typica-derived)",processing:"Washed",roast:"Medium-dark",altitude:{min:1200,max:1600,unit:"m"},harvest:"June–October",flavorNotes:["Cocoa","Cedar","Brown spice","Molasses"],...V(5,8,7,6),blurb:"The Ijen plateau estates date to the colonial era and still wash their coffee, unlike most of Indonesia."}),
+  c({id:"indonesia-sulawesi-toraja",name:"Sulawesi Toraja Wet-Hulled",country:"indonesia",region:"Sulawesi (Toraja)",variety:"S795",processing:"Wet-hulled",roast:"Medium-dark",altitude:{min:1300,max:1800,unit:"m"},harvest:"May–November",flavorNotes:["Dark chocolate","Warm spice","Cedar","Dried fruit"],...V(4,9,7,7),blurb:"Cleaner and more spice-driven than Sumatra, with the same low acidity and heavy weight."}),
+  c({id:"indonesia-bali-kintamani-honey",name:"Bali Kintamani Honey",country:"indonesia",region:"Bali (Kintamani)",variety:"Sigararutang",processing:"Honey",roast:"Medium",altitude:{min:1200,max:1600,unit:"m"},harvest:"May–October",flavorNotes:["Citrus","Cocoa","Tangerine","Brown sugar"],...V(6,7,8,7),blurb:"Grown in subak abian cooperatives alongside citrus trees on the caldera slopes."}),
+  c({id:"png-eastern-highlands-washed",name:"Eastern Highlands Washed",country:"papua-new-guinea",region:"Eastern Highlands",variety:"Typica",processing:"Washed",roast:"Medium",altitude:{min:1400,max:1900,unit:"m"},harvest:"April–September",flavorNotes:["Tropical fruit","Brown spice","Cocoa","Cane sugar"],...V(7,7,7,7),blurb:"Garden plots pulped by hand at household scale, then dried on raised platforms."}),
+  c({id:"india-monsooned-malabar",name:"Monsooned Malabar",country:"india",region:"Malabar coast",variety:"S795 / Kent",processing:"Experimental",roast:"Dark",altitude:{min:900,max:1400,unit:"m"},harvest:"Monsooned June–September",flavorNotes:["Cereal","Nutmeg","Earth","Dark chocolate"],...V(2,10,6,6),blurb:"Green coffee is spread in open monsoon-facing warehouses for weeks. The beans swell, pale, and lose almost all acidity — an intentional recreation of a long sea voyage."}),
+  c({id:"india-chikmagalur-washed",name:"Chikmagalur Washed",country:"india",region:"Chikmagalur",variety:"S795",processing:"Washed",roast:"Medium",altitude:{min:1000,max:1500,unit:"m"},harvest:"November–February",flavorNotes:["Cocoa","Pepper","Orange","Nut"],...V(6,7,7,6),blurb:"Grown under two-tier shade with pepper vines on the same trees, which shows as a faint savoury spice."}),
+  c({id:"vietnam-daklak-robusta",name:"Dak Lak Robusta Natural",country:"vietnam",region:"Dak Lak",species:"Robusta",variety:"TR selections",processing:"Natural",roast:"Dark",altitude:{min:500,max:800,unit:"m"},harvest:"October–January",flavorNotes:["Dark cocoa","Cereal","Peanut","Molasses"],...V(2,10,5,4),blurb:"Basalt-plateau robusta at industrial scale — the backbone of instant coffee and of Vietnamese phin brewing."}),
+  c({id:"vietnam-dalat-arabica",name:"Da Lat Arabica Washed",country:"vietnam",region:"Lam Dong (Da Lat)",variety:"Bourbon / Catimor",processing:"Washed",roast:"Medium",altitude:{min:1400,max:1600,unit:"m"},harvest:"November–January",flavorNotes:["Plum","Cane sugar","Cocoa","Citrus"],...V(6,6,7,6),blurb:"Vietnam's small arabica sector sits on the cool Lang Biang plateau."}),
+  c({id:"yemen-haraz-natural",name:"Haraz Natural",country:"yemen",region:"Haraz",variety:"Yemeni landrace",processing:"Natural",roast:"Medium",altitude:{min:1800,max:2400,unit:"m"},harvest:"October–December",flavorNotes:["Dried fruit","Cardamom","Cocoa","Winey"],...V(7,8,8,9),blurb:"Terraced, hand-irrigated plots and rooftop drying. Small, irregular beans and a cup with unusual depth."}),
+  c({id:"hawaii-kona-washed",name:"Kona Washed",country:"hawaii",region:"Kona",variety:"Kona Typica",processing:"Washed",roast:"Medium",altitude:{min:250,max:900,unit:"m"},harvest:"August–January",flavorNotes:["Butter","Milk chocolate","Macadamia","Light citrus"],...V(5,6,7,6),blurb:"Sunny mornings, cloudy afternoons and young volcanic soil produce a famously soft, low-acid cup."})
+];
+
+const VARIETIES = [
+  {slug:"typica",name:"Typica",species:"Arabica",parents:[],origin:"Yemen → Java → the Americas",
+   lineage:"The base population from which most Latin American arabica descends, moved by Dutch and French trade routes in the 17th–18th centuries.",
+   plant:"Tall, conical, with bronze-tipped new leaves.",yield:"Low",disease:"Susceptible to leaf rust",
+   altitude:"1,200–2,000 m",flavour:"Clean, sweet, mild acidity, classic 'coffee' balance.",
+   countries:["mexico","jamaica","peru","papua-new-guinea","indonesia","bolivia"],sources:[SRC.wcr]},
+  {slug:"bourbon",name:"Bourbon",species:"Arabica",parents:["typica"],origin:"Île Bourbon (Réunion)",
+   lineage:"A natural mutation of Yemeni stock on Réunion, later carried to Brazil and East Africa. Together with Typica it is the ancestor of most cultivated arabica.",
+   plant:"Tall, broader leaves, more branching than Typica.",yield:"Low to moderate (≈20–30% above Typica)",
+   disease:"Susceptible to leaf rust",altitude:"1,200–2,000 m",flavour:"Sweet, rounded, red-fruit acidity, good body.",
+   countries:["rwanda","burundi","el-salvador","guatemala","brazil"],sources:[SRC.wcr]},
+  {slug:"caturra",name:"Caturra",species:"Arabica",parents:["bourbon"],origin:"Brazil, 1930s",
+   lineage:"A single-gene dwarf mutation of Bourbon, discovered in Minas Gerais.",
+   plant:"Compact, short internodes; allows dense planting.",yield:"High",disease:"Susceptible to leaf rust",
+   altitude:"1,300–2,000 m",flavour:"Bright, citric, lighter body than Bourbon.",
+   countries:["colombia","costa-rica","nicaragua","guatemala"],sources:[SRC.wcr]},
+  {slug:"catuai",name:"Catuai",species:"Arabica",parents:["caturra","mundo-novo"],origin:"Brazil, 1949 onwards",
+   lineage:"Bred by IAC from Mundo Novo × Caturra. Released in red- and yellow-fruited forms.",
+   plant:"Dwarf, wind-resistant, holds cherry firmly on the branch.",yield:"High",
+   disease:"Susceptible to leaf rust",altitude:"1,000–1,800 m",flavour:"Balanced, sweet, moderate acidity.",
+   countries:["brazil","honduras","costa-rica","nicaragua"],sources:[SRC.wcr]},
+  {slug:"mundo-novo",name:"Mundo Novo",species:"Arabica",parents:["bourbon","typica"],origin:"Brazil, 1940s",
+   lineage:"A natural Bourbon × Typica (Sumatra) cross found near Mineiros do Tietê.",
+   plant:"Tall, vigorous, adaptable.",yield:"High",disease:"Susceptible to leaf rust",
+   altitude:"800–1,400 m",flavour:"Heavy body, chocolate and nut, low acidity.",countries:["brazil"],sources:[SRC.wcr]},
+  {slug:"geisha",name:"Geisha / Gesha",species:"Arabica",parents:[],origin:"Gori Gesha forest, Ethiopia",
+   lineage:"Collected in Ethiopia in the 1930s, held in Costa Rica's CATIE collection, and planted in Panama where its aromatic character was recognised at national competition in 2004.",
+   plant:"Very tall, elongated leaves and beans, brittle branches.",yield:"Low",
+   disease:"Some rust tolerance, low productivity",altitude:"1,500–2,000 m (rewards height)",
+   flavour:"Jasmine, bergamot, stone fruit; tea-like body and long finish.",
+   countries:["panama","ecuador","colombia","costa-rica"],sources:[SRC.wcr]},
+  {slug:"sl28",name:"SL28",species:"Arabica",parents:["bourbon"],origin:"Kenya, Scott Laboratories, 1935",
+   lineage:"Selected from Tanganyika drought-resistant material with Bourbon-type genetics.",
+   plant:"Tall, broad, deep-rooted and drought-tolerant.",yield:"Moderate",disease:"Susceptible to rust and CBD",
+   altitude:"1,500–2,100 m",flavour:"Blackcurrant, grapefruit, high malic acidity.",countries:["kenya"],sources:[SRC.wcr]},
+  {slug:"sl34",name:"SL34",species:"Arabica",parents:["typica"],origin:"Kenya, Scott Laboratories, 1930s",
+   lineage:"Selected from a single tree on a Kabete estate; genetically closer to French Mission Typica than to SL28.",
+   plant:"Tall, tolerant of heavy rain.",yield:"Moderate to high",disease:"Susceptible to rust and CBD",
+   altitude:"1,500–2,000 m",flavour:"Dark fruit, molasses, dense body.",countries:["kenya"],sources:[SRC.wcr]},
+  {slug:"pacamara",name:"Pacamara",species:"Arabica",parents:["bourbon"],origin:"El Salvador, 1958",
+   lineage:"A cross of Pacas (a Bourbon mutation) with Maragogipe, itself a Typica mutation.",
+   plant:"Semi-dwarf with very large leaves and exceptionally large beans.",yield:"Moderate",
+   disease:"Susceptible to rust",altitude:"1,200–1,800 m",flavour:"Grapefruit, herbal, butterscotch; distinctive and variable.",
+   countries:["el-salvador","guatemala","honduras"],sources:[SRC.wcr]},
+  {slug:"castillo",name:"Castillo",species:"Arabica",parents:["caturra"],origin:"Colombia, Cenicafé, 2005",
+   lineage:"A Caturra × Timor Hybrid composite line bred for durable rust resistance.",
+   plant:"Compact, high-yielding, released as regional selections.",yield:"High",
+   disease:"Resistant to leaf rust",altitude:"1,300–2,000 m",flavour:"Sweet, chocolate, balanced; quality comparable to Caturra in blind cupping studies.",
+   countries:["colombia"],sources:[SRC.wcr]},
+  {slug:"colombia-variety",name:"Colombia",species:"Arabica",parents:["caturra"],origin:"Colombia, Cenicafé, 1982",
+   lineage:"An earlier Caturra × Timor Hybrid line, predecessor to Castillo.",
+   plant:"Compact and productive.",yield:"High",disease:"Rust resistant",altitude:"1,300–1,900 m",
+   flavour:"Balanced, chocolate and caramel.",countries:["colombia"],sources:[SRC.wcr]},
+  {slug:"ethiopian-landrace",name:"Ethiopian landrace",species:"Arabica",parents:[],origin:"Ethiopia",
+   lineage:"Thousands of locally adapted populations, often marketed as 'heirloom'. Genetically far more diverse than all cultivated arabica outside Ethiopia combined.",
+   plant:"Highly variable in habit, leaf and cherry.",yield:"Variable",disease:"Variable, often locally adapted",
+   altitude:"1,400–2,300 m",flavour:"Citrus, floral and stone fruit when washed; berry and cocoa when natural.",
+   countries:["ethiopia"],sources:[SRC.wcr]},
+  {slug:"java",name:"Java",species:"Arabica",parents:["typica"],origin:"Ethiopia via Indonesia",
+   lineage:"An Ethiopian-origin selection long grown on Java, later distributed to Cameroon and Latin America.",
+   plant:"Tall, elongated cherries and beans.",yield:"Moderate",disease:"Some tolerance to leaf rust and CBD",
+   altitude:"1,400–1,900 m",flavour:"Floral, clean, herbal sweetness.",countries:["indonesia","nicaragua","bolivia"],sources:[SRC.wcr]},
+  {slug:"maragogipe",name:"Maragogipe",species:"Arabica",parents:["typica"],origin:"Bahia, Brazil",
+   lineage:"A natural mutation of Typica producing giant beans; parent of Pacamara and Maracaturra.",
+   plant:"Very large leaves and cherries, low density planting.",yield:"Low",disease:"Susceptible",
+   altitude:"1,300–1,800 m",flavour:"Soft, floral, light body, low acidity.",countries:["mexico","guatemala","nicaragua"],sources:[SRC.wcr]},
+  {slug:"laurina",name:"Laurina",species:"Arabica",parents:["bourbon"],origin:"Réunion",
+   lineage:"A Bourbon mutation with naturally reduced caffeine, roughly half that of typical arabica.",
+   plant:"Conical, small, pointed beans.",yield:"Very low",disease:"Susceptible",altitude:"1,000–1,600 m",
+   flavour:"Delicate, sweet, low bitterness.",countries:["el-salvador","brazil"],sources:[SRC.wcr]},
+  {slug:"robusta-var",name:"Robusta (canephora)",species:"Robusta",parents:[],origin:"Central and West Africa",
+   lineage:"A separate species, Coffea canephora, and one of the two parents of modern arabica by ancient natural hybridisation.",
+   plant:"Vigorous, shallow-rooted, grows well at low altitude.",yield:"Very high",
+   disease:"Strongly resistant to leaf rust and nematodes",altitude:"0–900 m (to 1,500 m)",
+   flavour:"Cereal, cocoa, rubber; heavy body, low acidity, roughly double the caffeine of arabica.",
+   countries:["vietnam","uganda","india","indonesia","brazil"],sources:[SRC.wcr,SRC.ico]}
+];
+
+const SPECIES = [
+  {name:"Arabica",latin:"Coffea arabica",share:"The large majority of specialty trade",
+   note:"Tetraploid and self-pollinating, which is why it has unusually narrow genetic diversity outside Ethiopia. Prefers 1,000–2,200 m, cooler nights and shade. Higher sugar and lipid content, roughly half the caffeine of robusta.",},
+  {name:"Robusta",latin:"Coffea canephora",share:"Most of the remainder of world output",
+   note:"Hardier, higher-yielding, tolerant of heat and low altitude, and strongly resistant to leaf rust. Higher caffeine and chlorogenic acid give it bitterness and heavy crema."},
+  {name:"Liberica",latin:"Coffea liberica",share:"A small fraction of world output",
+   note:"Large trees, large asymmetric beans. Grown in the Philippines, Malaysia and parts of West Africa. Distinctly savoury, smoky and jackfruit-like."},
+  {name:"Excelsa",latin:"Coffea liberica var. dewevrei",share:"Very small, mostly South-East Asia",
+   note:"Reclassified as a Liberica variety. Tart, dark-fruited and often blended for complexity rather than drunk alone."}
+];
+
+const PROCESSING = [
+  {slug:"washed",name:"Washed",aka:"Wet process",
+   summary:"Skin and mucilage are removed before drying, so the seed dries clean.",
+   detail:"Cherry is pulped within hours of picking, then fermented in tanks for roughly 12–48 hours until the mucilage breaks down, washed in channels, and dried on patios or beds to about 10–12% moisture. Because the fruit is taken away early, the cup shows the variety and the site rather than the fruit layer.",
+   effect:"Higher clarity and acidity, lighter body, more transparent origin character.",
+   stages:["Cherry","Harvest","Float sort","Pulping","Fermentation","Washing","Drying","Resting","Hulling","Green coffee"],
+   where:["kenya","colombia","guatemala","rwanda"],sources:[SRC.cqi]},
+  {slug:"natural",name:"Natural",aka:"Dry process",
+   summary:"Whole cherry is dried intact; the seed stays inside the fruit for weeks.",
+   detail:"The oldest method, and still standard where water is scarce. Cherries are floated to remove defects, then dried on patios or raised beds for two to five weeks, turned regularly to prevent mould. Sugars and fruit compounds migrate inward while enzymatic and microbial activity continues.",
+   effect:"Heavy fruit, intense sweetness, lower perceived acidity, fuller body — and greater risk of ferment defects.",
+   stages:["Cherry","Harvest","Float sort","Whole-cherry drying","Turning","Resting","Hulling","Green coffee"],
+   where:["ethiopia","brazil","yemen"],sources:[SRC.cqi]},
+  {slug:"honey",name:"Honey",aka:"Pulped natural / miel",
+   summary:"Skin removed, mucilage left on during drying.",
+   detail:"A middle path developed in Brazil and refined in Costa Rica. The amount of mucilage retained and the drying speed give the colour names — white, yellow, red, black — with darker honeys keeping more mucilage and drying slower under shade.",
+   effect:"Sweetness and body of a natural with much of the clarity of a washed coffee.",
+   stages:["Cherry","Harvest","Pulping","Mucilage retained","Slow drying","Resting","Hulling","Green coffee"],
+   where:["costa-rica","brazil","colombia"],sources:[SRC.cqi]},
+  {slug:"anaerobic",name:"Anaerobic",aka:"Sealed fermentation",
+   summary:"Fermentation in a sealed, oxygen-free vessel with controlled variables.",
+   detail:"Cherry or pulped coffee is loaded into airtight tanks fitted with one-way valves. Without oxygen, lactic-acid bacteria dominate, and producers log pH, temperature and time — often 24 to 120 hours — before drying. The method borrows directly from winemaking and brewing.",
+   effect:"Amplified, sometimes unfamiliar aromatics: rum, tropical fruit, cinnamon, yoghurt.",
+   stages:["Cherry","Harvest","Sealed tank","Anaerobic fermentation","pH & temperature log","Drying","Hulling","Green coffee"],
+   where:["costa-rica","colombia","panama"],sources:[SRC.cqi]},
+  {slug:"carbonic-maceration",name:"Carbonic maceration",aka:"CM",
+   summary:"Whole cherry fermented under a CO₂ blanket before drying.",
+   detail:"Tanks are purged with carbon dioxide so that fermentation begins inside intact cherries rather than in the surrounding liquid. Adapted from Beaujolais winemaking and introduced to coffee competition in the mid-2010s.",
+   effect:"Bright, wine-like and highly aromatic, with a distinctive syrupy sweetness.",
+   stages:["Whole cherry","CO₂ purge","Intracellular fermentation","Controlled release","Drying","Hulling","Green coffee"],
+   where:["colombia","costa-rica","panama"],sources:[SRC.cqi]},
+  {slug:"wet-hulled",name:"Wet-hulled",aka:"Giling basah",
+   summary:"Parchment is removed while the bean is still soft and wet.",
+   detail:"Unique to Indonesia. Coffee is pulped, briefly fermented, then hulled at around 30–50% moisture instead of the usual 11%, and finished drying as bare green bean. The soft bean deforms, taking on the characteristic bluish colour and 'foot' shape.",
+   effect:"Very low acidity, syrupy body, cedar, tobacco and earth.",
+   stages:["Cherry","Harvest","Pulping","Short fermentation","Hulling at high moisture","Final drying","Green coffee"],
+   where:["indonesia"],sources:[SRC.cqi]},
+  {slug:"experimental",name:"Experimental",aka:"Co-ferments & infusions",
+   summary:"Yeast inoculation, extended aerobic stages, barrel ageing, controlled infusions.",
+   detail:"An umbrella term for post-harvest work that does not fit the established categories: selected yeast strains, thermal shock, extended drying under shade, ageing in spirit barrels, or the Indian practice of monsooning green coffee. Transparency matters here — the label should say what was actually done.",
+   effect:"Highly variable by design; the process often becomes the dominant flavour.",
+   stages:["Cherry","Defined intervention","Monitored fermentation","Drying","Rest","Green coffee"],
+   where:["india","costa-rica","colombia"],sources:[SRC.cqi]}
+];
+
+const BREWING = [
+  {slug:"espresso",name:"Espresso",family:"Pressure",grind:"Fine",ratio:"1:2 (18 g in, 36 g out)",temp:"92–95 °C",time:"25–32 s",
+   gear:["Espresso machine","Burr grinder","Scale","Tamper","Distribution tool"],difficulty:"Hard",roast:"Medium to dark",
+   character:"Concentrated, syrupy, high intensity. Small errors in grind or distribution show up immediately.",
+   steps:["Grind 18 g fine into the basket","Distribute evenly, then tamp level","Lock in and start the shot immediately","Aim for 36 g out in about 28 s","Taste: sour means grind finer, bitter means coarser"],
+   pairs:["brazil-cerrado-natural","brazil-sul-de-minas-pulped","uganda-robusta-natural"]},
+  {slug:"v60",name:"Hario V60",family:"Pour-over",grind:"Medium-fine",ratio:"1:16 (15 g / 250 g)",temp:"92–96 °C",time:"2:30–3:15",
+   gear:["V60 dripper","Paper filter","Gooseneck kettle","Scale"],difficulty:"Medium",roast:"Light to medium",
+   character:"Clean and articulate. The cone and spiral ribs give fast, even flow that flatters aromatic coffees.",
+   steps:["Rinse the filter and preheat","Bloom with 45 g water for 40 s","Pour in slow spirals to 150 g","Top up to 250 g by 1:45","Drawdown should finish near 3:00"],
+   pairs:["ethiopia-yirgacheffe-washed","kenya-nyeri-sl28","panama-boquete-geisha-washed"]},
+  {slug:"chemex",name:"Chemex",family:"Pour-over",grind:"Medium-coarse",ratio:"1:16 (30 g / 480 g)",temp:"93–96 °C",time:"4:00–5:00",
+   gear:["Chemex","Bonded Chemex filter","Gooseneck kettle","Scale"],difficulty:"Medium",roast:"Light to medium",
+   character:"The thick bonded filter removes most oils and fines, giving an exceptionally clear, tea-like cup.",
+   steps:["Rinse the thick filter well","Bloom 60 g for 45 s","Pour in stages, keeping the bed level","Finish pouring by 3:30","Remove the filter as soon as it drips out"],
+   pairs:["ethiopia-guji-natural","colombia-narino-washed","bolivia-caranavi-washed"]},
+  {slug:"french-press",name:"French press",family:"Immersion",grind:"Coarse",ratio:"1:15 (30 g / 450 g)",temp:"93–96 °C",time:"4:00 steep",
+   gear:["French press","Kettle","Scale","Timer"],difficulty:"Easy",roast:"Medium to dark",
+   character:"Full immersion with a metal filter. Oils and fine particles stay in, giving weight and texture.",
+   steps:["Add coffee, pour all water, stir the crust at 1:00","Steep 4 minutes total","Skim the surface foam","Press slowly and pour off immediately"],
+   pairs:["indonesia-sumatra-wet-hulled","brazil-mogiana-natural","indonesia-sulawesi-toraja"]},
+  {slug:"aeropress",name:"AeroPress",family:"Pressure / immersion",grind:"Medium-fine",ratio:"1:14 (15 g / 210 g)",temp:"85–92 °C",time:"1:30–2:00",
+   gear:["AeroPress","Paper or metal filter","Scale"],difficulty:"Easy",roast:"Light to medium",
+   character:"Short immersion plus gentle pressure. Forgiving, portable, and highly adjustable.",
+   steps:["Rinse filter, add coffee, pour to 210 g","Stir twice and cap","Steep 1:15","Press gently over 30 s and stop at the hiss"],
+   pairs:["guatemala-huehuetenango-washed","rwanda-huye-bourbon","costa-rica-tarrazu-honey"]},
+  {slug:"moka-pot",name:"Moka pot",family:"Pressure",grind:"Fine-medium",ratio:"Basket full, water to the valve",temp:"Pre-boiled water",time:"4:00–5:00",
+   gear:["Moka pot","Stove","Cloth"],difficulty:"Medium",roast:"Medium to dark",
+   character:"Around 1.5 bar of steam pressure. Strong and bittersweet rather than a true espresso.",
+   steps:["Fill the base with hot water to below the valve","Level the basket without tamping","Heat on medium with the lid open","Pull it off the heat when the flow turns pale and gurgles"],
+   pairs:["brazil-cerrado-natural","indonesia-java-washed","vietnam-daklak-robusta"]},
+  {slug:"turkish",name:"Turkish coffee",family:"Boiled",grind:"Extra fine (powder)",ratio:"1:10, 7 g per 70 ml",temp:"Slow heat, never boiled hard",time:"3:00–4:00",
+   gear:["Cezve / ibrik","Fine grinder or pre-ground","Small cups"],difficulty:"Medium",roast:"Medium to dark",
+   character:"Unfiltered and served with its grounds. Recognised by UNESCO as intangible cultural heritage in both Turkish and Arabic traditions.",
+   steps:["Combine cold water, powder-fine coffee and sugar if used","Heat slowly without stirring after the first mix","Lift off as foam rises, repeat twice","Pour foam first, then let the grounds settle"],
+   pairs:["yemen-haraz-natural","ethiopia-harrar-natural","brazil-mogiana-natural"]},
+  {slug:"cold-brew",name:"Cold brew",family:"Immersion",grind:"Coarse",ratio:"1:8 concentrate (125 g / 1 L)",temp:"Room or refrigerated",time:"12–18 hours",
+   gear:["Large jar or brewer","Filter or cloth","Fridge"],difficulty:"Easy",roast:"Medium to dark",
+   character:"Cold water extracts fewer acids and bitter compounds, giving a sweet, low-acid concentrate that keeps for days.",
+   steps:["Combine coffee and cold water, stir to wet fully","Steep 12–18 hours, refrigerated","Filter twice — cloth then paper","Dilute the concentrate to taste, usually 1:1 or 1:2"],
+   pairs:["brazil-sul-de-minas-pulped","colombia-antioquia-castillo","ethiopia-sidama-natural"]},
+  {slug:"siphon",name:"Siphon",family:"Vacuum",grind:"Medium",ratio:"1:15 (20 g / 300 g)",temp:"Held near 90 °C",time:"1:30 steep",
+   gear:["Siphon brewer","Burner","Cloth or paper filter","Stirring paddle"],difficulty:"Hard",roast:"Light to medium",
+   character:"Vapour pressure pushes water up, then vacuum draws the brew back down. Very consistent temperature and a bright, clean cup.",
+   steps:["Heat water in the lower chamber","Seat the upper chamber and let water rise","Add coffee, stir gently, steep 1:30","Remove the heat and let the vacuum pull it through"],
+   pairs:["panama-boquete-geisha-natural","ethiopia-yirgacheffe-washed","ecuador-loja-geisha"]},
+  {slug:"clever-dripper",name:"Clever dripper",family:"Immersion + filter",grind:"Medium",ratio:"1:16 (18 g / 290 g)",temp:"92–95 °C",time:"3:00 steep, 1:00 drain",
+   gear:["Clever dripper","Paper filter","Kettle"],difficulty:"Easy",roast:"Light to medium",
+   character:"A valved dripper that steeps like a press, then filters like a pour-over. Paper clarity with immersion consistency.",
+   steps:["Rinse filter, add coffee and all water","Stir once, cover and steep 3:00","Place on the cup to open the valve","Let it drain fully, about a minute"],
+   pairs:["ethiopia-limu-washed","honduras-marcala-washed","peru-cajamarca-washed"]},
+  {slug:"pour-over-flat",name:"Flat-bottom pour-over",family:"Pour-over",grind:"Medium",ratio:"1:16 (22 g / 350 g)",temp:"93–96 °C",time:"3:30–4:30",
+   gear:["Flat-bottom brewer","Flat filter","Gooseneck kettle","Scale"],difficulty:"Easy",roast:"Light to medium",
+   character:"A level bed and slower flow give even extraction and a rounder, more forgiving cup than a cone.",
+   steps:["Rinse the flat filter","Bloom 66 g for 45 s","Two even pours to 350 g","Give a gentle swirl to settle the bed flat"],
+   pairs:["colombia-huila-washed","guatemala-antigua-washed","png-eastern-highlands-washed"]}
+];
+
+const FLAVOR_WHEEL = [
+  {name:"Fruity",color:"#C0453F",notes:["Berry","Blueberry","Strawberry","Raspberry","Blackcurrant","Blackberry","Peach","Apricot","Apple","Grape","Tropical fruit","Citrus","Lemon","Lime","Orange","Grapefruit","Dried fruit","Fig","Raisin","Winey"]},
+  {name:"Floral",color:"#C77BA0",notes:["Jasmine","Rose","Lavender","Bergamot","Chamomile","Honeysuckle","Orange blossom","Black tea"]},
+  {name:"Sweet",color:"#D79B3C",notes:["Honey","Caramel","Brown sugar","Cane sugar","Panela","Molasses","Toffee","Vanilla","Butterscotch","Nougat","Maple"]},
+  {name:"Nutty",color:"#B08454",notes:["Almond","Hazelnut","Peanut","Walnut","Macadamia","Pecan","Marzipan"]},
+  {name:"Chocolate",color:"#7A4A2E",notes:["Dark chocolate","Milk chocolate","Cocoa","Cocoa nib","Chocolate malt"]},
+  {name:"Spicy",color:"#A55B33",notes:["Cinnamon","Nutmeg","Clove","Cardamom","Pepper","Anise","Warm spice","Baking spice"]},
+  {name:"Roasted",color:"#5B4032",notes:["Toast","Cereal","Grain","Malt","Smoke","Tobacco","Ash","Burnt sugar"]},
+  {name:"Earthy",color:"#4F5A3F",notes:["Earth","Soil","Cedar","Wood","Musty","Mushroom","Leather"]},
+  {name:"Herbal",color:"#5F8265",notes:["Herbal","Green","Grassy","Hay","Mint","Sage","Vegetal","Tomato"]}
+];
+
+const TIMELINE = [
+  {yr:"Pre-1400s",t:"The forests of Kaffa",d:"Coffea arabica grows wild in the highland forests of south-western Ethiopia. The plant is used locally long before it is roasted and brewed as we know it; the widely repeated goatherd story is legend, not record."},
+  {yr:"15th c.",t:"Sufi Yemen",d:"The first firm documentary evidence of coffee drinking appears in Sufi monasteries in Yemen, where the brew is used to sustain night-long devotion. Cultivation begins on terraced Yemeni hillsides."},
+  {yr:"16th c.",t:"Mecca, Cairo, Istanbul",d:"Coffee houses spread through the Ottoman world as places of conversation and dispute — and are periodically banned for exactly that reason. The port of Mokha becomes the centre of the trade."},
+  {yr:"1600s",t:"Europe opens the coffee house",d:"Venice, Oxford, London, Vienna and Paris acquire coffee houses that function as newsrooms and trading floors. Lloyd's of London begins as one of them."},
+  {yr:"1690s–1700s",t:"The plant leaves Arabia",d:"Dutch traders establish arabica on Java and in Suriname; French plantings reach the Caribbean. A very small number of seedlings become the ancestors of most coffee grown in the Americas."},
+  {yr:"18th–19th c.",t:"Plantation and empire",d:"Coffee becomes a colonial commodity crop grown with forced and enslaved labour across the Caribbean, Brazil and South-East Asia. Brazil emerges as the dominant producer."},
+  {yr:"1869 onwards",t:"Leaf rust",d:"Hemileia vastatrix devastates Ceylon and later spreads worldwide, redrawing the map of where coffee is grown and driving a century of resistance breeding."},
+  {yr:"1900s",t:"Industrial coffee",d:"Vacuum packing, instant coffee and mass roasting make coffee cheap, shelf-stable and uniform. Quality is defined by consistency rather than origin."},
+  {yr:"1970s–80s",t:"Specialty defined",d:"The term 'specialty coffee' is coined for beans with distinctive character from particular places. Cupping protocols and grading standards begin to formalise."},
+  {yr:"1990s–2000s",t:"Third wave",d:"Direct relationships, single-origin roasting, published cupping scores and precise brewing turn coffee into a craft product with a traceable supply chain."},
+  {yr:"2004",t:"Geisha at Boquete",d:"A Panamanian lot of the Geisha variety wins national competition and sets record auction prices, proving variety alone can transform market value."},
+  {yr:"2010s–now",t:"Controlled fermentation",d:"Anaerobic tanks, carbonic maceration, yeast inoculation and logged fermentation data move post-harvest processing to the centre of flavour design — alongside urgent work on climate-resilient varieties."}
+];
+
+const STATS = [
+  {n:70,suffix:"+",label:"Coffee-producing countries",note:"Tropical belt, roughly 23.5°N to 23.5°S",src:"International Coffee Organisation"},
+  {n:4,suffix:"",label:"Commercially traded species",note:"Arabica, Robusta, Liberica, Excelsa",src:"World Coffee Research"},
+  {n:100,suffix:"+",label:"Documented arabica varieties",note:"Landraces, mutations and bred hybrids",src:"World Coffee Research variety catalogue"},
+  {n:82,suffix:"",label:"Descriptors on this atlas's wheel",note:"Nine families, after the SCA / WCR wheel",src:"SCA / WCR Sensory Lexicon"}
+];
+
+/* ══════════════════════════════════════════════════════════════
+   STORE  — same interface a REST/Prisma layer would expose
+   ══════════════════════════════════════════════════════════════ */
+const Store = (()=>{
+  let coffees = COFFEES.map(x=>({...x, published:true}));
+  const listeners = new Set();
+  const emit = ()=>listeners.forEach(f=>f());
+  const persist = async ()=>{
+    try{ await window.storage.set('wca:coffees', JSON.stringify(coffees)); }catch(e){/* session only */}
+  };
+  return {
+    ready:(async()=>{
+      try{
+        const r = await window.storage.get('wca:coffees');
+        if(r && r.value){ const p = JSON.parse(r.value); if(Array.isArray(p) && p.length) coffees = p; }
+      }catch(e){/* first run */}
+    })(),
+    subscribe(f){listeners.add(f); return ()=>listeners.delete(f)},
+    all(){return coffees.filter(c=>c.published!==false)},
+    raw(){return coffees},
+    get(id){return coffees.find(c=>c.id===id)},
+    byCountry(slug){return this.all().filter(c=>c.country===slug)},
+    byVariety(name){return this.all().filter(c=>c.variety.toLowerCase().includes(name.toLowerCase()))},
+    byProcess(name){return this.all().filter(c=>c.processing.toLowerCase()===name.toLowerCase())},
+    upsert(c){
+      const i = coffees.findIndex(x=>x.id===c.id);
+      if(i>=0) coffees[i] = {...coffees[i],...c}; else coffees.unshift(c);
+      persist(); emit();
+    },
+    remove(id){ coffees = coffees.filter(c=>c.id!==id); persist(); emit(); },
+    reset(){ coffees = COFFEES.map(x=>({...x,published:true})); persist(); emit(); }
+  };
+})();
+
+const country = s => COUNTRIES.find(c=>c.slug===s);
+const cname = s => (country(s)||{name:s}).name;
+const variety = s => VARIETIES.find(v=>v.slug===s);
+const process = s => PROCESSING.find(p=>p.slug===s);
+const brew = s => BREWING.find(b=>b.slug===s);
+const esc = s => String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const slugify = s => String(s).toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const alt = a => a ? `${a.min.toLocaleString()}–${a.max.toLocaleString()} ${a.unit}` : "—";
+const continentOf = c => (country(c.country)||{}).continent || "—";
+const $ = (s,r=document)=>r.querySelector(s);
+const $$ = (s,r=document)=>[...r.querySelectorAll(s)];
+const mq = q => typeof window.matchMedia==="function" ? window.matchMedia(q).matches : false;
+const IO = window.IntersectionObserver || class{constructor(cb){this.cb=cb}observe(el){this.cb([{isIntersecting:true,target:el}],this)}unobserve(){}disconnect(){}};
+const reduced = ()=>mq("(prefers-reduced-motion: reduce)");
+
+function toast(msg){
+  const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(t._t); t._t = setTimeout(()=>t.classList.remove("show"),2600);
+}
+
+/* ── procedural bean artwork (deterministic per id) ────────── */
+function hash(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function rng(seed){let s=seed;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+const ROAST_TONE = {"Light":[36,52,34],"Medium":[27,55,26],"Medium-dark":[20,55,19],"Dark":[16,48,13]};
+function paintBeans(cv,coffee,dense){
+  const dpr = Math.min(window.devicePixelRatio||1,2);
+  const w = cv.clientWidth||400, h = cv.clientHeight||300;
+  if(!w||!h) return;
+  cv.width = w*dpr; cv.height = h*dpr;
+  const x = cv.getContext("2d"); x.scale(dpr,dpr);
+  const r = rng(hash(coffee.id));
+  const [hu,sa,li] = ROAST_TONE[coffee.roast] || ROAST_TONE["Medium"];
+  const g = x.createRadialGradient(w*.32,h*.28,10,w*.5,h*.5,w*.95);
+  g.addColorStop(0,`hsl(${hu} ${sa}% ${li+9}%)`);
+  g.addColorStop(1,`hsl(${hu-4} ${sa-8}% ${Math.max(li-9,5)}%)`);
+  x.fillStyle=g; x.fillRect(0,0,w,h);
+  const n = dense? 46 : 22;
+  for(let i=0;i<n;i++){
+    const bx=r()*w, by=r()*h, rad=(dense?.055:.085)*w*(.6+r()*.8), rot=r()*Math.PI;
+    x.save(); x.translate(bx,by); x.rotate(rot);
+    const l = li + 6 + r()*13;
+    x.fillStyle=`hsl(${hu+r()*8-4} ${sa}% ${l}%)`;
+    x.beginPath(); x.ellipse(0,0,rad,rad*1.42,0,0,7); x.fill();
+    x.strokeStyle=`hsla(${hu} ${sa}% ${Math.max(l-16,4)}% / .85)`; x.lineWidth=Math.max(rad*.11,.7);
+    x.beginPath(); x.moveTo(0,-rad*1.3);
+    x.bezierCurveTo(-rad*.75,-rad*.4, rad*.75, rad*.4, 0, rad*1.3); x.stroke();
+    x.strokeStyle=`hsla(40 40% 92% / .07)`;
+    x.beginPath(); x.ellipse(-rad*.2,-rad*.35,rad*.55,rad*.8,0,0,7); x.stroke();
+    x.restore();
+  }
+  x.fillStyle="rgba(10,6,4,.28)"; x.fillRect(0,0,w,h);
+}
+
+/* ══════════════════════════════════════════════════════════════
+   SHARED UI PARTS
+   ══════════════════════════════════════════════════════════════ */
+function sensBlock(c,compact){
+  const rows=[["Acidity",c.acidity],["Body",c.body],["Sweetness",c.sweetness],["Aroma",c.aroma]];
+  return `<div class="sens">${rows.map(([l,v])=>`
+    <div class="sens-row"><span class="lbl">${l}</span>
+      <span class="sens-track"><i data-w="${v*10}"></i></span>
+      <span class="val">${v}</span></div>`).join("")}
+    ${compact?"":`<p class="meta" style="margin-top:6px">Editorial estimate, 1–10</p>`}</div>`;
+}
+function coffeeCard(c,i){
+  return `<button class="card rv" data-d="${i%4}" data-nav="#/coffee/${c.id}" aria-label="${esc(c.name)}, ${esc(cname(c.country))}">
+    <div class="card-art"><canvas data-bean="${c.id}"></canvas>
+      <span class="idx">${String(i+1).padStart(3,"0")}</span></div>
+    <div class="card-body">
+      <span class="card-country">${esc(cname(c.country))} · ${esc(c.region)}</span>
+      <h3>${esc(c.name)}</h3>
+      <p class="card-notes">${c.flavorNotes.slice(0,4).join(" · ")}</p>
+      <div class="card-reveal"><span class="meta">${esc(c.variety)} · ${esc(c.processing)} · ${alt(c.altitude)}</span></div>
+      <div class="card-foot"><span class="tag">${esc(c.processing)}</span><span class="tag">${esc(c.roast)} roast</span></div>
+    </div></button>`;
+}
+function grid(list,cls="grid--3"){
+  if(!list.length) return emptyState("No coffees match these filters.","Clear a filter or widen the altitude range to see more of the atlas.");
+  return `<div class="grid ${cls}">${list.map(coffeeCard).join("")}</div>`;
+}
+function emptyState(title,body,action){
+  return `<div class="state"><h3 class="h3">${esc(title)}</h3><p class="lede" style="text-align:center">${esc(body)}</p>${action||""}</div>`;
+}
+function sectionHead(eyebrow,title,lede,right){
+  return `<div class="sec-head rv"><div><span class="eyebrow">${eyebrow}</span>
+    <h2 class="h2" style="margin-top:14px">${title}</h2>${lede?`<p class="lede">${lede}</p>`:""}</div>
+    <div>${right||""}</div></div>`;
+}
+function sourceList(srcs){
+  if(!srcs||!srcs.length) return "";
+  return `<div style="margin-top:34px"><span class="eyebrow">Sources</span>
+    <ul style="list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px">
+    ${srcs.map(s=>`<li><a href="${esc(s.url)}" target="_blank" rel="noopener" style="border-bottom:1px solid var(--line)">${esc(s.title)}</a>
+      <span class="meta"> — ${esc(s.organization)}</span></li>`).join("")}</ul></div>`;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   FILTER MODEL
+   ══════════════════════════════════════════════════════════════ */
+const FILTERS = {q:"",continents:new Set(),species:new Set(),processing:new Set(),roast:new Set(),flavor:new Set(),altMin:0,scoreMin:0,sort:"az"};
+const FLAVOR_KEYS = ["Fruity","Floral","Chocolate","Nutty","Caramel","Spicy","Citrus","Berry","Winey","Earthy"];
+const FLAVOR_MATCH = {
+  Fruity:["fruit","berry","peach","apricot","plum","apple","grape","fig","raisin","tropical","cherry","nectarine","strawberry","blueberry","raspberry","blackberry","blackcurrant","tangerine"],
+  Floral:["jasmine","rose","floral","bergamot","blossom","honeysuckle","lavender","rosewater","black tea"],
+  Chocolate:["chocolate","cocoa"],Nutty:["almond","hazelnut","peanut","walnut","macadamia","nut","nougat","marzipan"],
+  Caramel:["caramel","toffee","brown sugar","honey","molasses","panela","cane sugar","butterscotch","vanilla","maple"],
+  Spicy:["spice","cinnamon","nutmeg","clove","cardamom","pepper","anise"],
+  Citrus:["lemon","lime","orange","grapefruit","citrus","bergamot","tangerine"],
+  Berry:["berry","blueberry","strawberry","raspberry","blackberry","blackcurrant"],
+  Winey:["winey","wine","rum"],Earthy:["earth","cedar","tobacco","wood","leather","herbal","musty","soil"]
+};
+function matchFlavor(c,key){
+  const t = c.flavorNotes.join(" ").toLowerCase();
+  return (FLAVOR_MATCH[key]||[key.toLowerCase()]).some(k=>t.includes(k));
+}
+function applyFilters(list){
+  let r = list.filter(c=>{
+    if(FILTERS.continents.size && !FILTERS.continents.has(continentOf(c))) return false;
+    if(FILTERS.species.size && !FILTERS.species.has(c.species)) return false;
+    if(FILTERS.processing.size && !FILTERS.processing.has(c.processing)) return false;
+    if(FILTERS.roast.size && !FILTERS.roast.has(c.roast)) return false;
+    if(FILTERS.altMin && (!c.altitude || c.altitude.max < FILTERS.altMin)) return false;
+    if(FILTERS.flavor.size && ![...FILTERS.flavor].every(k=>matchFlavor(c,k))) return false;
+    if(FILTERS.q){
+      const hay=[c.name,cname(c.country),c.region,c.variety,c.processing,c.roast,c.species,...c.flavorNotes].join(" ").toLowerCase();
+      if(!FILTERS.q.toLowerCase().split(/\s+/).every(w=>hay.includes(w))) return false;
+    }
+    return true;
+  });
+  const s = FILTERS.sort;
+  r.sort((a,b)=> s==="az"?a.name.localeCompare(b.name)
+    : s==="alt"?((b.altitude?.max||0)-(a.altitude?.max||0))
+    : s==="acidity"?(b.acidity-a.acidity)
+    : s==="body"?(b.body-a.body)
+    : a.country.localeCompare(b.country));
+  return r;
+}
+const activeFilterCount = ()=>FILTERS.continents.size+FILTERS.species.size+FILTERS.processing.size+FILTERS.roast.size+FILTERS.flavor.size+(FILTERS.altMin?1:0);
+
+/* ══════════════════════════════════════════════════════════════
+   MAP
+   ══════════════════════════════════════════════════════════════ */
+const px = lng => lng+180, py = lat => 90-lat;
+function mapSVG(){
+  const grat=[];
+  for(let lng=-180;lng<=180;lng+=30) grat.push(`<line class="grat" x1="${px(lng)}" y1="0" x2="${px(lng)}" y2="180"/>`);
+  for(let lat=-90;lat<=90;lat+=30) grat.push(`<line class="grat" x1="0" y1="${py(lat)}" x2="360" y2="${py(lat)}"/>`);
+  const markers = COUNTRIES.map(co=>{
+    const n = Store.byCountry(co.slug).length;
+    const x0=px(co.lng), y0=py(co.lat), r=3+Math.min(n,8)*.35;
+    return `<g class="mk" data-country="${co.slug}" tabindex="0" role="button" aria-label="${esc(co.name)}, ${n} coffees">
+      <circle class="halo" cx="${x0}" cy="${y0}" r="${r+4}" stroke-width=".4"/>
+      <circle class="dot" cx="${x0}" cy="${y0}" r="${r}"/>
+      <text x="${x0}" y="${y0-r-2.6}" text-anchor="middle">${esc(co.name.replace(" (USA)",""))}</text></g>`;
+  }).join("");
+  return `<div class="map-shell rv">
+    <svg viewBox="20 25 340 120" role="img" aria-label="Map of coffee-producing countries plotted by latitude and longitude across the tropical coffee belt">
+      <rect x="0" y="${py(23.5)}" width="360" height="${py(-23.5)-py(23.5)}" class="belt"/>
+      <line class="belt-line" x1="0" y1="${py(23.5)}" x2="360" y2="${py(23.5)}"/>
+      <line class="belt-line" x1="0" y1="${py(-23.5)}" x2="360" y2="${py(-23.5)}"/>
+      <line class="belt-line" x1="0" y1="${py(0)}" x2="360" y2="${py(0)}" stroke-dasharray="1 2"/>
+      ${grat.join("")}
+      <text x="22" y="${py(23.5)-1.6}" class="wheel-lbl" fill="var(--fg-faint)" style="font-size:3px">Tropic of Cancer 23.5°N</text>
+      <text x="22" y="${py(-23.5)+4.4}" class="wheel-lbl" fill="var(--fg-faint)" style="font-size:3px">Tropic of Capricorn 23.5°S</text>
+      ${markers}
+    </svg>
+    <div class="map-tip" id="maptip" role="status"></div>
+    <div class="map-legend">
+      <span class="meta">Equirectangular projection · marker size = entries in the atlas</span>
+      <span class="meta">Hover or focus a marker · Enter to open</span>
+    </div>
+  </div>`;
+}
+function wireMap(root){
+  const tip = $("#maptip",root); if(!tip) return;
+  const shell = tip.parentElement;
+  const show = (g)=>{
+    const co = country(g.dataset.country); if(!co) return;
+    const list = Store.byCountry(co.slug);
+    tip.innerHTML = `<h4>${esc(co.name)}</h4><span class="meta">${esc(co.tagline)}</span>
+      <dl><dt>Entries</dt><dd>${list.length}</dd>
+      <dt>Altitude</dt><dd>${esc(co.altitude)}</dd>
+      <dt>Varieties</dt><dd>${co.cultivars.slice(0,3).map(esc).join(", ")}</dd>
+      <dt>Process</dt><dd>${esc([...new Set(list.map(c=>c.processing))].join(", ")||"—")}</dd></dl>`;
+    const b = g.getBoundingClientRect(), s = shell.getBoundingClientRect();
+    let l = b.left-s.left+b.width/2-105, t = b.top-s.top+b.height+12;
+    l = Math.max(8,Math.min(l,s.width-226));
+    if(t > s.height-160) t = b.top-s.top-170;
+    tip.style.left=l+"px"; tip.style.top=Math.max(8,t)+"px";
+    tip.classList.add("show"); $$(".mk",root).forEach(m=>m.classList.remove("on")); g.classList.add("on");
+  };
+  $$(".mk",root).forEach(g=>{
+    g.addEventListener("mouseenter",()=>show(g));
+    g.addEventListener("focus",()=>show(g));
+    g.addEventListener("mouseleave",()=>tip.classList.remove("show"));
+    g.addEventListener("blur",()=>tip.classList.remove("show"));
+    g.addEventListener("click",()=>go(`#/origins/${g.dataset.country}`));
+    g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go(`#/origins/${g.dataset.country}`)}});
+  });
+}
+
+/* ══════════════════════════════════════════════════════════════
+   FLAVOUR WHEEL
+   ══════════════════════════════════════════════════════════════ */
+let wheelSel = null;
+function arc(cx,cy,r1,r2,a1,a2){
+  const p=(r,a)=>[cx+r*Math.cos(a),cy+r*Math.sin(a)];
+  const [x1,y1]=p(r2,a1),[x2,y2]=p(r2,a2),[x3,y3]=p(r1,a2),[x4,y4]=p(r1,a1);
+  const lg = a2-a1>Math.PI?1:0;
+  return `M${x1} ${y1}A${r2} ${r2} 0 ${lg} 1 ${x2} ${y2}L${x3} ${y3}A${r1} ${r1} 0 ${lg} 0 ${x4} ${y4}Z`;
+}
+function wheelSVG(){
+  const cx=50,cy=50,n=FLAVOR_WHEEL.length,step=Math.PI*2/n,off=-Math.PI/2;
+  let inner="",outer="";
+  FLAVOR_WHEEL.forEach((cat,i)=>{
+    const a1=off+i*step, a2=a1+step, mid=(a1+a2)/2;
+    const on = wheelSel===cat.name;
+    inner += `<g class="seg" data-cat="${esc(cat.name)}" data-off="${wheelSel&&!on?1:0}" tabindex="0" role="button" aria-pressed="${on}" aria-label="${esc(cat.name)}, ${cat.notes.length} notes">
+      <path d="${arc(cx,cy,on?17:18,on?34:32,a1+.006,a2-.006)}" fill="${cat.color}"/>
+      <text class="wheel-lbl" x="${cx+25*Math.cos(mid)}" y="${cy+25*Math.sin(mid)+1.2}" text-anchor="middle"
+        transform="rotate(${(mid*180/Math.PI)+(Math.cos(mid)<0?180:0)} ${cx+25*Math.cos(mid)} ${cy+25*Math.sin(mid)})">${esc(cat.name)}</text></g>`;
+    if(on){
+      const m=cat.notes.length, s2=step/m;
+      cat.notes.forEach((nt,j)=>{
+        const b1=a1+j*s2, b2=b1+s2, bm=(b1+b2)/2;
+        outer += `<g class="seg" data-note="${esc(nt)}" tabindex="0" role="button" aria-label="Find coffees tasting of ${esc(nt)}">
+          <path d="${arc(cx,cy,35,46,b1+.002,b2-.002)}" fill="${cat.color}" opacity=".82"/>
+          <text class="wheel-lbl" x="${cx+40.5*Math.cos(bm)}" y="${cy+40.5*Math.sin(bm)+1}" text-anchor="middle" style="font-size:2.5px"
+            transform="rotate(${(bm*180/Math.PI)+(Math.cos(bm)<0?180:0)} ${cx+40.5*Math.cos(bm)} ${cy+40.5*Math.sin(bm)})">${esc(nt)}</text></g>`;
+      });
+    }
+  });
+  return `<div class="wheel ${wheelSel?"has-sel":""}"><svg viewBox="0 0 100 100" role="img" aria-label="Interactive coffee flavour wheel with nine categories">
+    ${inner}${outer}
+    <circle cx="50" cy="50" r="16" fill="var(--bg)" stroke="var(--line)" stroke-width=".3"/>
+    <text x="50" y="49" text-anchor="middle" style="font-family:var(--serif);font-size:5px;fill:var(--fg)">${esc(wheelSel||"Flavour")}</text>
+    <text x="50" y="54.5" text-anchor="middle" class="wheel-lbl" style="fill:var(--fg-faint);font-size:2.6px">${wheelSel?FLAVOR_WHEEL.find(c=>c.name===wheelSel).notes.length+" notes":"Select a category"}</text>
+  </svg></div>`;
+}
+function wheelPanel(){
+  if(!wheelSel) return `<div><span class="eyebrow">How to read it</span>
+    <h3 class="h3" style="margin:14px 0 16px">Nine families, then the specifics</h3>
+    <p class="lede">The wheel moves from broad category at the centre to precise descriptor at the rim. Tasters work inward-out: first decide it is fruit, then that it is berry, then that it is blackcurrant. Select a family to open its notes.</p>
+    <p class="meta" style="margin-top:20px">Structure after the SCA / World Coffee Research flavour wheel</p></div>`;
+  const cat = FLAVOR_WHEEL.find(c=>c.name===wheelSel);
+  const matches = Store.all().filter(c=>matchFlavor(c,cat.name)).slice(0,6);
+  return `<div><span class="eyebrow">${esc(cat.name)}</span>
+    <h3 class="h3" style="margin:14px 0 18px">${cat.notes.length} descriptors</h3>
+    <div class="notes-list">${cat.notes.map(n=>`<button class="chip" data-note="${esc(n)}">${esc(n)}</button>`).join("")}</div>
+    <div class="rule" style="margin:26px 0"></div>
+    <span class="eyebrow">Coffees in this family</span>
+    <ul style="list-style:none;padding:0;margin:14px 0 0;display:grid;gap:10px">
+      ${matches.length?matches.map(c=>`<li><a href="#/coffee/${c.id}" style="display:flex;gap:12px;align-items:baseline">
+        <span class="serif-it" style="font-size:1.25rem">${esc(c.name)}</span>
+        <span class="meta">${esc(cname(c.country))}</span></a></li>`).join("")
+      :`<li class="meta">No entries in the atlas yet.</li>`}
+    </ul>
+    <a class="btn btn--sm" style="margin-top:22px" href="#/explore?flavor=${encodeURIComponent(cat.name)}">Filter the database</a></div>`;
+}
+function wireWheel(root){
+  const wrap = $("#wheelwrap",root); if(!wrap) return;
+  const paint = ()=>{ wrap.innerHTML = wheelSVG()+wheelPanel(); bind(); };
+  const bind = ()=>{
+    $$("[data-cat]",wrap).forEach(g=>{
+      const act=()=>{ wheelSel = wheelSel===g.dataset.cat?null:g.dataset.cat; paint(); };
+      g.addEventListener("click",act);
+      g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();act()}});
+    });
+    $$("[data-note]",wrap).forEach(g=>{
+      const act=()=>go(`#/explore?q=${encodeURIComponent(g.dataset.note)}`);
+      g.addEventListener("click",act);
+      g.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();act()}});
+    });
+  };
+  paint();
+}
+
+/* ══════════════════════════════════════════════════════════════
+   HERO
+   ══════════════════════════════════════════════════════════════ */
+function heroCanvas(cv){
+  const dpr=Math.min(devicePixelRatio||1,2);
+  let w,h,parts=[],raf;
+  const setup=()=>{
+    w=cv.clientWidth;h=cv.clientHeight;cv.width=w*dpr;cv.height=h*dpr;
+    const x=cv.getContext("2d");x.setTransform(dpr,0,0,dpr,0,0);
+    parts=[...Array(reduced()?0:34)].map(()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*2+.4,
+      vy:-(Math.random()*.16+.04),vx:(Math.random()-.5)*.09,a:Math.random()*.4+.08}));
+  };
+  const x=cv.getContext("2d");
+  const draw=()=>{
+    const dark = document.documentElement.dataset.theme==="dark";
+    const g=x.createRadialGradient(w*.62,h*.34,20,w*.5,h*.5,Math.max(w,h)*.85);
+    if(dark){g.addColorStop(0,"#3B241A");g.addColorStop(.45,"#241812");g.addColorStop(1,"#17110D");}
+    else{g.addColorStop(0,"#F6F0E4");g.addColorStop(.5,"#E8DDCA");g.addColorStop(1,"#DCCFB6");}
+    x.fillStyle=g;x.fillRect(0,0,w,h);
+    const rr=rng(7);
+    for(let i=0;i<16;i++){
+      const bx=rr()*w,by=rr()*h,rad=Math.max(w,h)*(.03+rr()*.06),rot=rr()*Math.PI;
+      x.save();x.translate(bx,by);x.rotate(rot);
+      x.strokeStyle=dark?"rgba(244,239,230,.045)":"rgba(26,19,14,.05)";x.lineWidth=1;
+      x.beginPath();x.ellipse(0,0,rad,rad*1.42,0,0,7);x.stroke();
+      x.beginPath();x.moveTo(0,-rad*1.3);x.bezierCurveTo(-rad*.7,-rad*.4,rad*.7,rad*.4,0,rad*1.3);x.stroke();
+      x.restore();
+    }
+    parts.forEach(p=>{
+      p.y+=p.vy;p.x+=p.vx;if(p.y<-6){p.y=h+6;p.x=Math.random()*w}
+      x.fillStyle=dark?`rgba(200,138,95,${p.a})`:`rgba(120,70,40,${p.a*.7})`;
+      x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill();
+    });
+    raf=requestAnimationFrame(draw);
+  };
+  setup();draw();
+  let ro=null;
+  if(typeof ResizeObserver==="function"){ro=new ResizeObserver(setup);ro.observe(cv)}
+  else addEventListener("resize",setup);
+  return ()=>{cancelAnimationFrame(raf);ro?ro.disconnect():removeEventListener("resize",setup)};
+}
+
+/* ══════════════════════════════════════════════════════════════
+   PAGES
+   ══════════════════════════════════════════════════════════════ */
+const P = {};
+
+P.home = ()=>{
+  const featured = Store.all().slice(0,8);
+  const origins = ["ethiopia","colombia","panama","indonesia","kenya","brazil"];
+  return `
+  <section class="hero">
+    <div class="hero-bg"><canvas id="herocv" aria-hidden="true"></canvas></div>
+    <div class="hero-vig" aria-hidden="true"></div>
+    <div class="hero-in wrap">
+      <span class="eyebrow" id="hero-eb">Coffea arabica · Coffea canephora · 23.5°N to 23.5°S</span>
+      <h1 class="display" style="margin-top:22px" id="hero-t">
+        <span data-sp="1">World</span><span data-sp="2" style="padding-left:.12em">Coffee</span><span data-sp="3" style="padding-left:.24em">Atlas</span>
+      </h1>
+      <div class="hero-sub">
+        <p class="serif-it" style="font-size:clamp(1.15rem,2vw,1.7rem);margin:0">An interactive atlas of the world's coffee.</p>
+        <a class="btn" href="#/explore">Enter the atlas</a>
+      </div>
+    </div>
+    <div class="scroll-ind">
+      <span class="meta">Scroll to explore</span>
+      <span class="scroll-line"><i></i></span>
+      <span class="meta">${Store.all().length} entries · ${COUNTRIES.length} origins</span>
+    </div>
+  </section>
+
+  <section class="band band--flush wrap">
+    <div class="split">
+      <div class="rv"><span class="eyebrow">The premise</span>
+        <h2 class="h2" style="margin-top:18px;max-width:16ch">Coffee is not one drink. It is an entire world.</h2></div>
+      <div class="rv" data-d="1">
+        <p class="lede">Two species carry almost all of the world's coffee, and a single one of them — <em class="serif-it">Coffea arabica</em> — left Ethiopia in such small numbers that most of what is planted today descends from a handful of trees.</p>
+        <p class="lede">What separates a Kenyan blackcurrant from a Sumatran cedar is not one thing. It is altitude, soil, latitude, variety, the hours between picking and pulping, the way the cherry was dried, and the twelve minutes it spent in a roaster. This atlas takes those variables apart.</p>
+        <a class="btn btn--sm" href="#/about" style="margin-top:8px">How this atlas is built</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="band wrap">
+    ${sectionHead("The world drinks coffee","Measured, not guessed","Where a number here is uncertain, it is given as a range and attributed. Nothing on this page is invented for effect.")}
+    <div class="grid grid--4" style="border:var(--rule)">
+      ${STATS.map((s,i)=>`<div class="rv" data-d="${i}" style="background:var(--bg);padding:36px 28px 34px">
+        <div class="num" data-count="${s.n}" data-suffix="${s.suffix}">0</div>
+        <div style="margin-top:20px;font-size:1rem">${esc(s.label)}</div>
+        <p class="meta" style="margin-top:10px">${esc(s.note)}</p>
+        <p class="meta" style="margin-top:6px;color:var(--fg-faint)">Source: ${esc(s.src)}</p></div>`).join("")}
+    </div>
+  </section>
+
+  <section class="band wrap" id="map">
+    ${sectionHead("The coffee belt","Every origin, plotted","Coffee is a tropical crop. Almost all of it grows in the band between the two tropics, where altitude does the work that latitude cannot.",
+      `<a class="btn btn--sm" href="#/origins">All origins</a>`)}
+    ${mapSVG()}
+  </section>
+
+  <section class="band wrap">
+    ${sectionHead("Featured origins","Six places to begin","")}
+    <div class="grid grid--3">
+      ${origins.map((s,i)=>{const co=country(s);const n=Store.byCountry(s).length;return `
+        <button class="card rv" data-d="${i%4}" data-nav="#/origins/${s}">
+          <div class="card-body" style="padding:34px 28px 32px;min-height:230px">
+            <span class="card-country">${esc(co.continent)}</span>
+            <h3 style="font-size:2.2rem">${esc(co.name)}</h3>
+            <p class="serif-it" style="color:var(--fg-dim)">${esc(co.tagline)}</p>
+            <div class="card-foot"><span class="meta">${esc(co.altitude)}</span><span class="tag">${n} entries</span></div>
+          </div></button>`}).join("")}
+    </div>
+  </section>
+
+  <section class="band wrap">
+    ${sectionHead("Explore coffees","Regional profiles","Each entry describes a well-documented regional profile rather than a single named lot, so the atlas stays accurate as harvests change.",
+      `<a class="btn btn--sm" href="#/explore">Open the database</a>`)}
+    ${grid(featured,"grid--4")}
+  </section>
+
+  <section class="band wrap">
+    ${sectionHead("The genetics of coffee","Four species, a hundred varieties","Almost every cup you drink comes from two species. The differences within arabica come from a very narrow gene pool — which is both its charm and its fragility.",
+      `<a class="btn btn--sm" href="#/varieties">Variety explorer</a>`)}
+    <div class="grid grid--4">
+      ${SPECIES.map((s,i)=>`<div class="rv" data-d="${i}" style="background:var(--bg);padding:30px 26px 32px">
+        <h3 class="h3">${esc(s.name)}</h3>
+        <p class="serif-it" style="color:var(--accent);margin-top:6px">${esc(s.latin)}</p>
+        <p style="color:var(--fg-dim);font-size:.9rem;margin-top:14px">${esc(s.note)}</p>
+        <p class="meta" style="margin-top:14px">${esc(s.share)}</p></div>`).join("")}
+    </div>
+  </section>
+
+  <section class="band wrap">
+    ${sectionHead("Processing laboratory","What happens between tree and sack","Post-harvest processing changes the cup at least as much as origin. Step through it.",
+      `<a class="btn btn--sm" href="#/processing">Open the lab</a>`)}
+    <div id="proclab">${procLab("washed")}</div>
+  </section>
+
+  <section class="band wrap">
+    ${sectionHead("Flavour wheel","From family to descriptor","")}
+    <div class="wheel-wrap" id="wheelwrap"></div>
+  </section>
+
+  <section class="band wrap">
+    ${sectionHead("Brewing laboratory","Eleven ways to extract","Grind, ratio, temperature and time — the four variables you actually control.",
+      `<a class="btn btn--sm" href="#/brewing">All methods</a>`)}
+    <div class="grid grid--4">
+      ${BREWING.slice(0,8).map((b,i)=>`<button class="card rv" data-d="${i%4}" data-nav="#/brewing/${b.slug}">
+        <div class="card-body" style="padding:28px 24px 30px;min-height:210px">
+          <span class="card-country">${esc(b.family)}</span>
+          <h3 style="font-size:1.7rem">${esc(b.name)}</h3>
+          <p class="card-notes">${esc(b.ratio)} · ${esc(b.temp)}</p>
+          <div class="card-foot"><span class="tag">${esc(b.grind)}</span><span class="tag">${esc(b.difficulty)}</span></div>
+        </div></button>`).join("")}
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">${sectionHead("Timeline","Six centuries of documented coffee","Drag or scroll sideways.",`<a class="btn btn--sm" href="#/history">Full timeline</a>`)}</div>
+    <div class="hscroll" tabindex="0" aria-label="Coffee history timeline, scroll horizontally">
+      ${TIMELINE.map(t=>`<article class="era"><span class="yr">${esc(t.yr)}</span>
+        <h3 class="h3">${esc(t.t)}</h3><p style="color:var(--fg-dim);font-size:.92rem">${esc(t.d)}</p></article>`).join("")}
+    </div>
+  </section>
+
+  <section class="band wrap">
+    <div class="split" style="align-items:center">
+      <div class="rv"><span class="eyebrow">Find your coffee</span>
+        <h2 class="h2" style="margin-top:16px;max-width:14ch">Five questions. Five coffees. Reasons for each.</h2></div>
+      <div class="rv" data-d="1">
+        <p class="lede">The quiz scores every entry in the atlas against your answers on roast, acidity, fruit, body and brewing method — then shows you what tipped each recommendation.</p>
+        <a class="btn btn--solid" href="#/quiz">Take the quiz</a>
+      </div>
+    </div>
+  </section>`;
+};
+
+/* ── explore ───────────────────────────────────────────────── */
+function filterBar(){
+  const chip=(set,val,label)=>`<button class="chip" data-fset="${set}" data-val="${esc(val)}" aria-pressed="${FILTERS[set].has(val)}">${esc(label||val)}</button>`;
+  const n=activeFilterCount();
+  return `<div class="filter-bar">
+    <button class="chip" id="fptoggle" aria-expanded="false" aria-controls="fpanel">Filters${n?` · ${n}`:""}</button>
+    <div class="fgroup">${REGIONS.map(r=>chip("continents",r)).join("")}</div>
+    <label class="fgroup" style="margin-left:auto"><span class="meta">Sort</span>
+      <select id="sortsel" class="chip" style="padding:7px 10px">
+        <option value="az">A–Z</option><option value="country">Origin</option>
+        <option value="alt">Altitude</option><option value="acidity">Acidity</option><option value="body">Body</option>
+      </select></label>
+    <button class="chip" id="clearf">Clear all</button>
+  </div>
+  <div class="filter-panel" id="fpanel">
+    <div class="fp-grid">
+      <div class="col"><span class="eyebrow">Species</span><div class="fgroup">${["Arabica","Robusta"].map(s=>chip("species",s)).join("")}</div></div>
+      <div class="col"><span class="eyebrow">Processing</span><div class="fgroup">${PROCESSING.map(p=>chip("processing",p.name)).join("")}</div></div>
+      <div class="col"><span class="eyebrow">Roast</span><div class="fgroup">${["Light","Medium","Medium-dark","Dark"].map(r=>chip("roast",r)).join("")}</div></div>
+      <div class="col"><span class="eyebrow">Flavour</span><div class="fgroup">${FLAVOR_KEYS.map(f=>chip("flavor",f)).join("")}</div></div>
+      <div class="col"><span class="eyebrow">Minimum top altitude</span>
+        <div class="fgroup"><input class="range" type="range" id="altr" min="0" max="2200" step="100" value="${FILTERS.altMin}" aria-label="Minimum top altitude in metres">
+          <span class="meta" id="altv">${FILTERS.altMin?FILTERS.altMin+" m":"Any"}</span></div>
+        <p class="meta">Score sliders are intentionally absent: this atlas does not publish cupping scores it cannot verify.</p></div>
+    </div>
+  </div>`;
+}
+P.explore = (params)=>{
+  if(params.q!==undefined) FILTERS.q=params.q;
+  if(params.flavor) FILTERS.flavor.add(params.flavor);
+  if(params.process) FILTERS.processing.add(params.process);
+  const list = applyFilters(Store.all());
+  return `<section class="wrap" style="padding-top:130px;padding-bottom:34px">
+      <span class="eyebrow">The database</span>
+      <h1 class="h1" style="margin:16px 0 14px">Explore coffees</h1>
+      <p class="lede">${Store.all().length} regional profiles across ${COUNTRIES.length} origins. ${FILTERS.q?`Filtered by “${esc(FILTERS.q)}”.`:"Filter, sort, or press ⌘K to search."}</p>
+    </section>
+    ${filterBar()}
+    <div class="wrap" style="padding-block:20px 12px"><span class="meta" id="resultcount">${list.length} result${list.length===1?"":"s"}</span></div>
+    <div id="results">${grid(list,"grid--4")}</div>
+    <div style="height:80px"></div>`;
+};
+
+/* ── coffee detail ─────────────────────────────────────────── */
+P.coffee = (id)=>{
+  const c = Store.get(id);
+  if(!c) return notFound("Unknown coffee","No entry with that id exists in the atlas.","#/explore","Back to the database");
+  const co = country(c.country);
+  const proc = PROCESSING.find(p=>p.name===c.processing);
+  const similar = Store.all().filter(x=>x.id!==c.id)
+    .map(x=>({x,s:(x.country===c.country?3:0)+(x.processing===c.processing?2:0)+(x.variety===c.variety?2:0)
+      +x.flavorNotes.filter(n=>c.flavorNotes.includes(n)).length}))
+    .sort((a,b)=>b.s-a.s).slice(0,4).map(o=>o.x);
+  const brews = BREWING.filter(b=>b.pairs.includes(c.id));
+  return `
+  <section style="padding-top:110px">
+    <div class="wrap">
+      <a class="meta" href="#/explore">← Database</a>
+      <div style="display:flex;gap:14px;flex-wrap:wrap;margin:26px 0 18px">
+        <span class="tag">${esc(cname(c.country))}</span><span class="tag">${esc(c.variety)}</span>
+        <span class="tag">${esc(c.processing)}</span><span class="badge">Editorial profile</span>
+      </div>
+      <h1 class="display" style="font-size:clamp(2.6rem,8vw,7rem)">${esc(c.name)}</h1>
+      <p class="lede" style="margin-top:24px;max-width:52ch">${esc(c.blurb)}</p>
+    </div>
+    <div class="wrap" style="margin-top:44px">
+      <div style="aspect-ratio:21/8;border:var(--rule);overflow:hidden"><canvas data-bean="${c.id}" data-dense="1" style="width:100%;height:100%"></canvas></div>
+    </div>
+  </section>
+
+  <section class="band wrap">
+    <dl class="dl">
+      <div><dt>Country</dt><dd><a href="#/origins/${c.country}">${esc(cname(c.country))}</a></dd></div>
+      <div><dt>Region</dt><dd>${esc(c.region)}</dd></div>
+      <div><dt>Altitude</dt><dd>${alt(c.altitude)}</dd></div>
+      <div><dt>Species</dt><dd>${esc(c.species)}</dd></div>
+      <div><dt>Variety</dt><dd>${esc(c.variety)}</dd></div>
+      <div><dt>Process</dt><dd>${esc(c.processing)}</dd></div>
+      <div><dt>Roast</dt><dd>${esc(c.roast)}</dd></div>
+      <div><dt>Harvest</dt><dd>${esc(c.harvest||"—")}</dd></div>
+    </dl>
+    <p class="meta" style="margin-top:14px">Farm, producer and cupping score are deliberately empty — those vary lot by lot and are not published here unless verified.</p>
+  </section>
+
+  <section class="band wrap"><div class="split">
+    <div class="rv"><span class="eyebrow">Sensory profile</span>
+      <h2 class="h2" style="margin:16px 0 28px">How it tastes</h2>
+      ${sensBlock(c)}
+      <div style="margin-top:30px"><span class="eyebrow">Flavour notes</span>
+        <div class="notes-list" style="margin-top:14px">${c.flavorNotes.map(n=>`<a class="chip" href="#/explore?q=${encodeURIComponent(n)}">${esc(n)}</a>`).join("")}</div></div>
+      <button class="btn btn--sm" style="margin-top:26px" data-cmp="${c.id}">Add to comparison</button>
+    </div>
+    <div class="rv" data-d="1">
+      <span class="eyebrow">Origin</span>
+      <h2 class="h2" style="margin:16px 0 20px">${esc(cname(c.country))} · ${esc(c.region)}</h2>
+      <p class="lede">${esc(co?co.intro:"")}</p>
+      <div class="dl" style="margin-top:20px;grid-template-columns:1fr 1fr">
+        <div><dt>Climate</dt><dd style="font-size:1rem">${esc(co?co.climate:"—")}</dd></div>
+        <div><dt>Country altitude</dt><dd style="font-size:1rem">${esc(co?co.altitude:"—")}</dd></div>
+      </div>
+      ${proc?`<div style="margin-top:26px"><span class="eyebrow">Process</span>
+        <p style="color:var(--fg-dim);margin-top:12px">${esc(proc.detail)}</p>
+        <a class="btn btn--sm" href="#/processing/${proc.slug}">More on ${esc(proc.name)}</a></div>`:""}
+    </div></div>
+  </section>
+
+  <section class="band wrap">
+    ${sectionHead("Brewing","Recommended methods","Methods whose extraction suits this profile.")}
+    ${brews.length?`<div class="grid grid--3">${brews.map((b,i)=>`<button class="card rv" data-d="${i}" data-nav="#/brewing/${b.slug}">
+      <div class="card-body" style="padding:28px 24px"><span class="card-country">${esc(b.family)}</span>
+      <h3 style="font-size:1.7rem">${esc(b.name)}</h3><p class="card-notes">${esc(b.ratio)} · ${esc(b.temp)} · ${esc(b.time)}</p>
+      <div class="card-foot"><span class="tag">${esc(b.grind)}</span></div></div></button>`).join("")}</div>`
+      :emptyState("No method pairing yet","This entry has no brewing recommendation recorded. Any pour-over at 1:16 is a safe starting point.")}
+  </section>
+
+  <section class="band wrap">
+    ${sectionHead("Similar","Coffees close to this one","Ranked by shared origin, process, variety and overlapping notes.")}
+    ${grid(similar,"grid--4")}
+    ${sourceList(c.sources)}
+  </section>`;
+};
+
+/* ── origins ───────────────────────────────────────────────── */
+P.origins = ()=>{
+  const byCont = REGIONS.map(r=>[r,COUNTRIES.filter(c=>c.continent===r)]).filter(([,l])=>l.length);
+  return `<section class="wrap" style="padding-top:130px">
+    <span class="eyebrow">Origins</span>
+    <h1 class="h1" style="margin:16px 0 14px">${COUNTRIES.length} producing countries</h1>
+    <p class="lede">Grouped by region. Each country page covers history, growing conditions, cultivars, processing traditions and the entries the atlas holds for it.</p>
+  </section>
+  <section class="band wrap">${mapSVG()}</section>
+  ${byCont.map(([r,list])=>`<section class="band wrap">
+    ${sectionHead(r,`${list.length} ${list.length===1?"origin":"origins"}`,"")}
+    <div class="grid grid--3">
+      ${list.map((co,i)=>`<button class="card rv" data-d="${i%4}" data-nav="#/origins/${co.slug}">
+        <div class="card-body" style="padding:32px 26px;min-height:220px">
+          <span class="card-country">${esc(co.altitude)}</span>
+          <h3 style="font-size:2rem">${esc(co.name)}</h3>
+          <p class="serif-it" style="color:var(--fg-dim)">${esc(co.tagline)}</p>
+          <div class="card-foot"><span class="meta">${co.regions.length} regions</span><span class="tag">${Store.byCountry(co.slug).length} entries</span></div>
+        </div></button>`).join("")}
+    </div></section>`).join("")}`;
+};
+
+P.origin = (slug)=>{
+  const co = country(slug);
+  if(!co) return notFound("Unknown origin","The atlas has no country page with that name yet.","#/origins","All origins");
+  const list = Store.byCountry(slug);
+  const vars = VARIETIES.filter(v=>v.countries.includes(slug));
+  return `<section style="padding-top:120px" class="wrap">
+    <a class="meta" href="#/origins">← Origins</a>
+    <span class="eyebrow" style="display:block;margin-top:26px">${esc(co.continent)}</span>
+    <h1 class="display" style="font-size:clamp(3rem,11vw,9rem);margin-top:14px">${esc(co.name)}</h1>
+    <p class="serif-it" style="font-size:clamp(1.3rem,2.4vw,2rem);color:var(--accent);margin-top:18px">${esc(co.tagline)}</p>
+  </section>
+  <section class="band wrap"><div class="split">
+    <div class="rv"><p class="lede">${esc(co.intro)}</p></div>
+    <div class="rv" data-d="1">
+      <dl class="dl" style="grid-template-columns:1fr 1fr">
+        <div><dt>Altitude</dt><dd>${esc(co.altitude)}</dd></div>
+        <div><dt>Entries here</dt><dd>${list.length}</dd></div>
+        <div><dt>Harvest</dt><dd style="font-size:1rem">${esc(co.climate)}</dd></div>
+        <div><dt>Regions</dt><dd>${co.regions.length}</dd></div>
+      </dl></div></div>
+  </section>
+  <section class="band wrap">
+    ${sectionHead("Regions","Where it grows","")}
+    <div class="grid grid--4">
+      ${co.regions.map((r,i)=>{const n=list.filter(c=>c.region===r).length;return`
+        <div class="rv" data-d="${i%4}" style="background:var(--bg);padding:28px 24px">
+          <h3 class="h3">${esc(r)}</h3>
+          <p class="meta" style="margin-top:12px">${n} ${n===1?"entry":"entries"} in the atlas</p></div>`}).join("")}
+    </div>
+    <div class="split" style="margin-top:48px">
+      <div><span class="eyebrow">Cultivars</span><div class="notes-list" style="margin-top:14px">${co.cultivars.map(v=>`<span class="chip">${esc(v)}</span>`).join("")}</div>
+        <div style="margin-top:26px"><span class="eyebrow">Processing traditions</span><p style="color:var(--fg-dim);margin-top:12px">${esc(co.processing)}</p></div></div>
+      <div><span class="eyebrow">Flavour characteristics</span><p class="lede" style="margin-top:12px">${esc(co.flavour)}</p>
+        ${vars.length?`<div style="margin-top:22px"><span class="eyebrow">Varieties documented here</span>
+          <div class="notes-list" style="margin-top:12px">${vars.map(v=>`<a class="chip" href="#/varieties/${v.slug}">${esc(v.name)}</a>`).join("")}</div></div>`:""}</div>
+    </div>
+  </section>
+  <section class="band wrap">
+    ${sectionHead("Coffees","From "+esc(co.name),"")}
+    ${grid(list,"grid--4")}
+    ${sourceList(co.sources)}
+  </section>`;
+};
+
+/* ── varieties ─────────────────────────────────────────────── */
+function lineageTree(){
+  const node = (v,depth)=>`<li><a href="#/varieties/${v.slug}" class="chip" style="border-color:var(--line)">${esc(v.name)}</a>
+    ${childrenOf(v.slug,depth+1)}</li>`;
+  const childrenOf=(slug,depth)=>{
+    const kids=VARIETIES.filter(v=>v.parents.includes(slug));
+    if(!kids.length||depth>3) return "";
+    return `<ul style="list-style:none;margin:8px 0 0 18px;padding-left:16px;border-left:1px solid var(--line);display:grid;gap:8px">
+      ${kids.map(k=>node(k,depth)).join("")}</ul>`;
+  };
+  const roots=VARIETIES.filter(v=>!v.parents.length);
+  return `<ul style="list-style:none;padding:0;margin:0;display:grid;gap:14px">${roots.map(r=>node(r,0)).join("")}</ul>`;
+}
+P.varieties = ()=>`
+  <section class="wrap" style="padding-top:130px">
+    <span class="eyebrow">The genetics of coffee</span>
+    <h1 class="h1" style="margin:16px 0 14px">Species &amp; varieties</h1>
+    <p class="lede">Arabica is a young, self-pollinating species with unusually little genetic diversity outside Ethiopia. Nearly every variety below is a mutation, a selection or a deliberate cross made from a very small founding population.</p>
+  </section>
+  <section class="band wrap">
+    ${sectionHead("Species","Four traded species","")}
+    <div class="grid grid--4">${SPECIES.map((s,i)=>`<div class="rv" data-d="${i}" style="background:var(--bg);padding:30px 26px">
+      <h3 class="h3">${esc(s.name)}</h3><p class="serif-it" style="color:var(--accent);margin-top:6px">${esc(s.latin)}</p>
+      <p style="color:var(--fg-dim);font-size:.9rem;margin-top:14px">${esc(s.note)}</p></div>`).join("")}</div>
+  </section>
+  <section class="band wrap"><div class="split">
+    <div class="rv"><span class="eyebrow">Lineage</span><h2 class="h2" style="margin:16px 0 24px">Relationship tree</h2>
+      <p class="lede">Descent shown where it is documented; Ethiopian landraces and canephora sit outside this line entirely.</p>
+      <div style="margin-top:26px">${lineageTree()}</div></div>
+    <div class="rv" data-d="1"><span class="eyebrow">All varieties</span>
+      <div class="rowlist" style="margin-top:20px">
+        ${VARIETIES.map(v=>`<a class="r" href="#/varieties/${v.slug}">
+          <span class="nm">${esc(v.name)}</span><span class="meta">${esc(v.species)}</span><span class="tag">${esc(v.disease.split(",")[0])}</span></a>`).join("")}
+      </div></div></div>
+  </section>`;
+
+P.variety = (slug)=>{
+  const v = variety(slug);
+  if(!v) return notFound("Unknown variety","No variety page exists for that name.","#/varieties","All varieties");
+  const list = Store.all().filter(c=>c.variety.toLowerCase().includes(v.name.split(" ")[0].toLowerCase().replace("(canephora)","")));
+  const kids = VARIETIES.filter(x=>x.parents.includes(v.slug));
+  return `<section class="wrap" style="padding-top:120px">
+    <a class="meta" href="#/varieties">← Varieties</a>
+    <h1 class="display" style="font-size:clamp(2.8rem,10vw,8rem);margin-top:26px">${esc(v.name)}</h1>
+    <p class="serif-it" style="font-size:1.5rem;color:var(--accent);margin-top:16px">${esc(v.origin)}</p>
+  </section>
+  <section class="band wrap"><div class="split">
+    <div class="rv"><p class="lede">${esc(v.lineage)}</p>
+      <h3 class="h3" style="margin:32px 0 12px">Flavour tendencies</h3><p class="lede">${esc(v.flavour)}</p>
+      <h3 class="h3" style="margin:32px 0 12px">Plant</h3><p class="lede">${esc(v.plant)}</p></div>
+    <div class="rv" data-d="1"><dl class="dl" style="grid-template-columns:1fr 1fr">
+      <div><dt>Species</dt><dd>${esc(v.species)}</dd></div>
+      <div><dt>Yield</dt><dd>${esc(v.yield)}</dd></div>
+      <div><dt>Optimal altitude</dt><dd style="font-size:1.05rem">${esc(v.altitude)}</dd></div>
+      <div><dt>Disease</dt><dd style="font-size:1.05rem">${esc(v.disease)}</dd></div>
+      <div><dt>Parents</dt><dd style="font-size:1.05rem">${v.parents.length?v.parents.map(p=>esc((variety(p)||{name:p}).name)).join(" × "):"—"}</dd></div>
+      <div><dt>Descendants</dt><dd style="font-size:1.05rem">${kids.length?kids.map(k=>esc(k.name)).join(", "):"—"}</dd></div>
+    </dl>
+    <div style="margin-top:24px"><span class="eyebrow">Commonly grown in</span>
+      <div class="notes-list" style="margin-top:12px">${v.countries.map(c=>`<a class="chip" href="#/origins/${c}">${esc(cname(c))}</a>`).join("")}</div></div>
+    </div></div>
+  </section>
+  <section class="band wrap">${sectionHead("In the atlas","Entries using this variety","")}
+    ${grid(list,"grid--4")}${sourceList(v.sources)}</section>`;
+};
+
+/* ── processing ────────────────────────────────────────────── */
+let procStage = 0;
+function procLab(slug){
+  const p = process(slug) || PROCESSING[0];
+  const s = Math.min(procStage,p.stages.length-1);
+  return `<div data-proc="${p.slug}">
+    <div class="stage-rail" role="tablist" aria-label="${esc(p.name)} process stages">
+      ${p.stages.map((st,i)=>`<button class="stage" role="tab" aria-selected="${i===s}" data-stage="${i}">
+        <span class="n">${String(i+1).padStart(2,"0")}</span><span class="t">${esc(st)}</span></button>`).join("")}
+    </div>
+    <div class="split" style="margin-top:34px">
+      <div><span class="eyebrow">${esc(p.name)} · stage ${s+1} of ${p.stages.length}</span>
+        <h3 class="h2" style="margin:14px 0 18px">${esc(p.stages[s])}</h3>
+        <p class="lede">${esc(STAGE_TEXT[p.stages[s]] || p.detail)}</p></div>
+      <div><span class="eyebrow">Effect on the cup</span><p class="lede" style="margin-top:12px">${esc(p.effect)}</p>
+        <div class="notes-list" style="margin-top:18px">${p.where.map(c=>`<a class="chip" href="#/origins/${c}">${esc(cname(c))}</a>`).join("")}</div>
+        <a class="btn btn--sm" style="margin-top:22px" href="#/processing/${p.slug}">Read the full method</a></div>
+    </div></div>`;
+}
+const STAGE_TEXT = {
+  "Cherry":"Coffee is the seed of a fruit. Ripeness at picking sets the ceiling for everything that follows — underripe cherry cannot be corrected later in the mill or the roaster.",
+  "Harvest":"Selective hand-picking passes the same tree several times over a season. Strip-picking and mechanical harvesting take everything at once, which is faster and cheaper but mixes ripeness.",
+  "Float sort":"Cherries go into water. Floaters are underdeveloped, insect-damaged or already dry, and are separated before processing.",
+  "Pulping":"A pulper squeezes the skin and most of the fruit away from the seed, leaving parchment coated in sticky mucilage.",
+  "Fermentation":"Naturally occurring yeasts and bacteria break down the mucilage. Time, temperature and pH decide whether this reads as sweetness and complexity or as onion and vinegar.",
+  "Washing":"Coffee is agitated in channels so remaining mucilage is stripped away and density-sorted at the same time — heavier, denser beans sink and travel differently.",
+  "Drying":"Down to roughly 10–12% moisture, usually over 7–20 days. Too fast and the bean cracks; too slow and mould takes hold.",
+  "Whole-cherry drying":"Intact cherries dry on patios or raised beds for two to five weeks, turned regularly. The fruit ferments slowly around the seed as it dehydrates.",
+  "Turning":"Raking and turning keeps the drying even and the pile ventilated. Neglect it and one side ferments while the other dries.",
+  "Resting":"Parchment coffee rests in bags or silos for 30–60 days so moisture equalises through the bean before hulling.",
+  "Hulling":"Dry mills strip the parchment layer to expose green coffee, then grade by screen size, density and colour.",
+  "Hulling at high moisture":"Parchment is removed at 30–50% moisture while the bean is soft. It deforms, turns blue-green, and finishes drying exposed — the Indonesian giling basah signature.",
+  "Final drying":"The bare green bean dries the rest of the way in open air, which is fast and gives Indonesian coffee its distinctive low acidity.",
+  "Green coffee":"Stable for months in the right conditions, and the last point at which the coffee can still be shipped, stored and traded before roasting.",
+  "Mucilage retained":"Some or all of the sticky layer stays on the parchment during drying. More mucilage means slower drying, more sweetness and more risk.",
+  "Slow drying":"Honey lots dry under shade or partial cover, sometimes for three weeks, so the mucilage does not ferment out of control.",
+  "Sealed tank":"Cherry or parchment is loaded into an airtight vessel fitted with a one-way valve that lets CO₂ escape without letting oxygen in.",
+  "Anaerobic fermentation":"Without oxygen, lactic-acid bacteria dominate and produce a different set of aromatic compounds than an open tank. Runs from 24 to 120 hours.",
+  "pH & temperature log":"The defining feature of modern processing is measurement. Producers log pH, Brix and temperature so a result can be repeated next season.",
+  "Whole cherry":"Carbonic maceration needs intact, unbroken cherries so fermentation can happen inside the fruit rather than around it.",
+  "CO₂ purge":"The tank is flushed with carbon dioxide to displace oxygen entirely before fermentation starts.",
+  "Intracellular fermentation":"Enzymes work inside the sealed cherry, converting sugars and acids without microbial contact — the mechanism borrowed from Beaujolais winemaking.",
+  "Controlled release":"Gas is bled off on a schedule and the coffee is removed at a target pH, then dried quickly to lock the profile in.",
+  "Short fermentation":"Indonesian mills ferment only briefly, often overnight, before hulling wet.",
+  "Defined intervention":"Yeast inoculation, barrel ageing, thermal shock or monsooning. The label should state exactly what was done.",
+  "Monitored fermentation":"Sampling throughout the fermentation lets the producer stop at a target rather than a fixed clock time.",
+  "Rest":"A stabilising period before export, and for experimental lots often the point where volatile aromatics settle.",
+  "Roasting":"Heat drives Maillard browning and caramelisation, and the development time after first crack decides how much acidity survives.",
+  "Brewing":"The last variable, and the only one in the drinker's hands: grind, ratio, temperature and time."
+};
+P.processing = ()=>`
+  <section class="wrap" style="padding-top:130px">
+    <span class="eyebrow">Processing laboratory</span>
+    <h1 class="h1" style="margin:16px 0 14px">What happens between tree and sack</h1>
+    <p class="lede">Everything below happens before roasting, and much of it happens within a day of picking. Two lots of identical cherry from the same trees can be processed differently and taste almost nothing alike.</p>
+  </section>
+  <section class="band wrap"><div class="grid grid--3">
+    ${PROCESSING.map((p,i)=>`<button class="card rv" data-d="${i%4}" data-nav="#/processing/${p.slug}">
+      <div class="card-body" style="padding:32px 26px;min-height:250px">
+        <span class="card-country">${esc(p.aka)}</span>
+        <h3 style="font-size:2rem">${esc(p.name)}</h3>
+        <p class="card-notes">${esc(p.summary)}</p>
+        <div class="card-foot"><span class="meta">${p.stages.length} stages</span><span class="tag">${Store.byProcess(p.name).length} entries</span></div>
+      </div></button>`).join("")}</div>
+  </section>`;
+
+P.process = (slug)=>{
+  const p = process(slug);
+  if(!p) return notFound("Unknown process","The atlas has no page for that processing method.","#/processing","All methods");
+  const list = Store.byProcess(p.name);
+  return `<section class="wrap" style="padding-top:120px">
+    <a class="meta" href="#/processing">← Processing</a>
+    <span class="eyebrow" style="display:block;margin-top:26px">${esc(p.aka)}</span>
+    <h1 class="display" style="font-size:clamp(2.8rem,10vw,8rem);margin-top:14px">${esc(p.name)}</h1>
+    <p class="lede" style="margin-top:24px">${esc(p.summary)}</p>
+  </section>
+  <section class="band wrap"><div id="proclab">${procLab(p.slug)}</div></section>
+  <section class="band wrap"><div class="split">
+    <div class="rv"><h2 class="h2" style="margin-bottom:20px">The method</h2><p class="lede">${esc(p.detail)}</p></div>
+    <div class="rv" data-d="1"><h2 class="h2" style="margin-bottom:20px">In the cup</h2><p class="lede">${esc(p.effect)}</p>
+      <div style="margin-top:24px"><span class="eyebrow">Most associated with</span>
+      <div class="notes-list" style="margin-top:12px">${p.where.map(c=>`<a class="chip" href="#/origins/${c}">${esc(cname(c))}</a>`).join("")}</div></div></div>
+  </div></section>
+  <section class="band wrap">${sectionHead("Entries","Processed this way","")}${grid(list,"grid--4")}${sourceList(p.sources)}</section>`;
+};
+
+/* ── brewing ───────────────────────────────────────────────── */
+P.brewing = ()=>`
+  <section class="wrap" style="padding-top:130px">
+    <span class="eyebrow">Brewing laboratory</span>
+    <h1 class="h1" style="margin:16px 0 14px">Eleven ways to extract</h1>
+    <p class="lede">Every method below is a different answer to the same problem: how long should water and coffee stay in contact, at what temperature, and with how much surface area.</p>
+  </section>
+  <section class="band wrap"><div class="grid grid--3">
+    ${BREWING.map((b,i)=>`<button class="card rv" data-d="${i%4}" data-nav="#/brewing/${b.slug}">
+      <div class="card-body" style="padding:32px 26px;min-height:240px">
+        <span class="card-country">${esc(b.family)}</span><h3 style="font-size:2rem">${esc(b.name)}</h3>
+        <p class="card-notes">${esc(b.character)}</p>
+        <div class="card-foot"><span class="tag">${esc(b.grind)}</span><span class="tag">${esc(b.time)}</span><span class="tag">${esc(b.difficulty)}</span></div>
+      </div></button>`).join("")}</div></section>`;
+
+P.brew = (slug)=>{
+  const b = brew(slug);
+  if(!b) return notFound("Unknown brewing method","No page exists for that method.","#/brewing","All methods");
+  const pairs = b.pairs.map(id=>Store.get(id)).filter(Boolean);
+  return `<section class="wrap" style="padding-top:120px">
+    <a class="meta" href="#/brewing">← Brewing</a>
+    <span class="eyebrow" style="display:block;margin-top:26px">${esc(b.family)}</span>
+    <h1 class="display" style="font-size:clamp(2.8rem,9vw,7rem);margin-top:14px">${esc(b.name)}</h1>
+    <p class="lede" style="margin-top:22px">${esc(b.character)}</p>
+  </section>
+  <section class="band wrap">
+    <dl class="dl">
+      <div><dt>Grind</dt><dd>${esc(b.grind)}</dd></div>
+      <div><dt>Ratio</dt><dd style="font-size:1.1rem">${esc(b.ratio)}</dd></div>
+      <div><dt>Water</dt><dd>${esc(b.temp)}</dd></div>
+      <div><dt>Time</dt><dd>${esc(b.time)}</dd></div>
+      <div><dt>Difficulty</dt><dd>${esc(b.difficulty)}</dd></div>
+      <div><dt>Roast</dt><dd style="font-size:1.1rem">${esc(b.roast)}</dd></div>
+    </dl>
+  </section>
+  <section class="band wrap"><div class="split">
+    <div class="rv"><span class="eyebrow">Method</span><h2 class="h2" style="margin:14px 0 26px">Step by step</h2>
+      <ol style="list-style:none;padding:0;margin:0;display:grid;gap:1px;background:var(--line-soft);border:var(--rule)">
+        ${b.steps.map((s,i)=>`<li style="background:var(--bg);padding:20px 22px;display:flex;gap:18px">
+          <span class="meta" style="min-width:24px">${String(i+1).padStart(2,"0")}</span><span>${esc(s)}</span></li>`).join("")}
+      </ol></div>
+    <div class="rv" data-d="1"><span class="eyebrow">Equipment</span>
+      <div class="notes-list" style="margin-top:14px">${b.gear.map(g=>`<span class="chip">${esc(g)}</span>`).join("")}</div>
+      <div style="margin-top:34px"><span class="eyebrow">Troubleshooting</span>
+        <p class="lede" style="margin-top:12px">Sour and thin means under-extraction: grind finer, brew hotter, or extend contact time. Harsh and drying means over-extraction: go coarser or shorter. Change one variable at a time.</p></div>
+    </div></div>
+  </section>
+  <section class="band wrap">${sectionHead("Pairings","Coffees suited to this method","")}${grid(pairs,"grid--3")}</section>`;
+};
+
+/* ── flavour wheel page ────────────────────────────────────── */
+P.wheel = ()=>`<section class="wrap" style="padding-top:130px">
+    <span class="eyebrow">Flavour</span>
+    <h1 class="h1" style="margin:16px 0 14px">The flavour wheel</h1>
+    <p class="lede">A shared vocabulary matters: “fruity” tells another taster very little, “blackcurrant” tells them almost everything. Select a family to open its descriptors, then jump straight into the database.</p>
+  </section>
+  <section class="band wrap"><div class="wheel-wrap" id="wheelwrap"></div></section>`;
+
+/* ── compare ───────────────────────────────────────────────── */
+const CMP = new Set();
+function cmpToggle(id){
+  if(CMP.has(id)) CMP.delete(id);
+  else{ if(CMP.size>=4){toast("Comparison holds four coffees");return} CMP.add(id); }
+  renderCmpBar(); if(location.hash.startsWith("#/compare")) render();
+}
+function renderCmpBar(){
+  const bar=$("#cmpbar");
+  if(!CMP.size){bar.classList.remove("show");bar.innerHTML="";return}
+  bar.classList.add("show");
+  bar.innerHTML = `<span class="meta">Comparing ${CMP.size}/4</span>
+    ${[...CMP].map(id=>{const c=Store.get(id);return `<button class="chip" data-cmp="${id}" aria-label="Remove ${esc(c?c.name:id)}">${esc(c?c.name:id)} ✕</button>`}).join("")}
+    <a class="btn btn--sm btn--solid" style="margin-left:auto" href="#/compare">Open comparison</a>
+    <button class="chip" id="cmpclear">Clear</button>`;
+  $("#cmpclear").onclick=()=>{CMP.clear();renderCmpBar();if(location.hash.startsWith("#/compare"))render()};
+  $$("[data-cmp]",bar).forEach(b=>b.onclick=()=>cmpToggle(b.dataset.cmp));
+}
+P.compare = ()=>{
+  const list=[...CMP].map(id=>Store.get(id)).filter(Boolean);
+  const head = `<section class="wrap" style="padding-top:130px">
+    <span class="eyebrow">Compare</span><h1 class="h1" style="margin:16px 0 14px">Side by side</h1>
+    <p class="lede">Pick up to four entries from anywhere in the atlas. Rows are aligned so origin, altitude, processing and sensory estimates can be read across.</p></section>`;
+  if(!list.length) return head+`<section class="band wrap">${emptyState("Nothing selected yet","Open any coffee and choose “Add to comparison”, or pick from the shortlist below.")}
+    <div style="margin-top:20px">${grid(Store.all().slice(0,8),"grid--4")}</div></section>`;
+  const rows=[
+    ["Origin",c=>`${esc(cname(c.country))} · ${esc(c.region)}`],
+    ["Altitude",c=>alt(c.altitude)],["Species",c=>esc(c.species)],["Variety",c=>esc(c.variety)],
+    ["Processing",c=>esc(c.processing)],["Roast",c=>esc(c.roast)],["Harvest",c=>esc(c.harvest||"—")],
+    ["Flavour notes",c=>c.flavorNotes.map(esc).join(" · ")],
+    ["Acidity",c=>bar(c.acidity)],["Body",c=>bar(c.body)],["Sweetness",c=>bar(c.sweetness)],["Aroma",c=>bar(c.aroma)],
+    ["Recommended brew",c=>{const b=BREWING.filter(x=>x.pairs.includes(c.id));return b.length?b.map(x=>`<a href="#/brewing/${x.slug}" style="border-bottom:1px solid var(--line)">${esc(x.name)}</a>`).join(", "):"—"}],
+    ["Score",()=>`<span class="meta">Not published</span>`]
+  ];
+  function bar(v){return `<span style="display:flex;align-items:center;gap:10px"><span class="sens-track" style="flex:1"><i data-w="${v*10}"></i></span><span class="meta">${v}</span></span>`}
+  return head+`<section class="band wrap"><div class="cmp-scroll"><table class="cmp">
+    <caption class="meta" style="text-align:left;padding-bottom:14px">Sensory values are editorial estimates on a 1–10 scale</caption>
+    <thead><tr><th scope="col">Coffee</th>${list.map(c=>`<td><a href="#/coffee/${c.id}"><span class="nm">${esc(c.name)}</span></a>
+      <button class="chip" data-cmp="${c.id}" style="margin-top:8px">Remove</button></td>`).join("")}</tr></thead>
+    <tbody>${rows.map(([l,f])=>`<tr><th scope="row">${l}</th>${list.map(c=>`<td>${f(c)}</td>`).join("")}</tr>`).join("")}</tbody>
+  </table></div></section>`;
+};
+
+/* ── quiz ──────────────────────────────────────────────────── */
+const QUIZ = [
+  {q:"What flavours do you reach for?",k:"flavor",opts:[
+    {l:"Bright fruit and citrus",v:"fruit"},{l:"Florals and tea",v:"floral"},
+    {l:"Chocolate and nuts",v:"choc"},{l:"Spice, earth and wood",v:"earth"}]},
+  {q:"How do you usually brew?",k:"brew",opts:[
+    {l:"Espresso",v:"espresso"},{l:"Pour-over or filter",v:"filter"},
+    {l:"French press or immersion",v:"immersion"},{l:"Whatever is in the kitchen",v:"any"}]},
+  {q:"How much acidity do you want?",k:"acid",opts:[
+    {l:"High — sharp and juicy",v:"high"},{l:"Balanced",v:"mid"},{l:"Low — soft and round",v:"low"}]},
+  {q:"Light or dark roast?",k:"roast",opts:[
+    {l:"Light",v:"Light"},{l:"Medium",v:"Medium"},{l:"Medium-dark",v:"Medium-dark"},{l:"Dark",v:"Dark"}]},
+  {q:"How heavy should the body be?",k:"body",opts:[
+    {l:"Tea-like and delicate",v:"light"},{l:"Medium",v:"mid"},{l:"Thick and syrupy",v:"heavy"}]}
+];
+let quizStep=0, quizAns={};
+function scoreQuiz(){
+  return Store.all().map(c=>{
+    let s=0,why=[];
+    const notes=c.flavorNotes.join(" ").toLowerCase();
+    if(quizAns.flavor==="fruit"&&matchFlavor(c,"Fruity")){s+=3;why.push("fruit-forward notes")}
+    if(quizAns.flavor==="floral"&&matchFlavor(c,"Floral")){s+=3;why.push("floral aromatics")}
+    if(quizAns.flavor==="choc"&&(matchFlavor(c,"Chocolate")||matchFlavor(c,"Nutty"))){s+=3;why.push("chocolate and nut character")}
+    if(quizAns.flavor==="earth"&&(matchFlavor(c,"Earthy")||matchFlavor(c,"Spicy"))){s+=3;why.push("earthy, spiced character")}
+    if(quizAns.acid==="high"&&c.acidity>=8){s+=3;why.push("high acidity")}
+    if(quizAns.acid==="mid"&&c.acidity>=5&&c.acidity<=8){s+=2;why.push("balanced acidity")}
+    if(quizAns.acid==="low"&&c.acidity<=5){s+=3;why.push("low acidity")}
+    if(quizAns.roast===c.roast){s+=2;why.push(`${c.roast.toLowerCase()} roast recommendation`)}
+    if(quizAns.body==="light"&&c.body<=5){s+=2;why.push("light body")}
+    if(quizAns.body==="mid"&&c.body>=5&&c.body<=8){s+=1;why.push("medium body")}
+    if(quizAns.body==="heavy"&&c.body>=8){s+=2;why.push("heavy body")}
+    const bs=BREWING.filter(b=>b.pairs.includes(c.id));
+    const fam={espresso:"Pressure",filter:"Pour-over",immersion:"Immersion"}[quizAns.brew];
+    if(fam&&bs.some(b=>b.family.includes(fam))){s+=2;why.push(`suits ${fam.toLowerCase()} brewing`)}
+    if(quizAns.brew==="any"&&bs.length){s+=1;why.push("forgiving to brew")}
+    s+=c.sweetness*.05;
+    return {c,s,why};
+  }).sort((a,b)=>b.s-a.s).slice(0,5);
+}
+P.quiz = ()=>{
+  const head=`<section class="wrap" style="padding-top:130px">
+    <span class="eyebrow">Find your coffee</span><h1 class="h1" style="margin:16px 0 14px">Five questions</h1></section>`;
+  if(quizStep>=QUIZ.length){
+    const res=scoreQuiz();
+    return head+`<section class="band wrap">
+      <p class="lede">Scored against every entry in the atlas on flavour family, acidity, roast, body and brewing method.</p>
+      <div style="display:grid;gap:1px;background:var(--line-soft);border:var(--rule);margin-top:34px">
+      ${res.map((r,i)=>`<article style="background:var(--bg);padding:30px 28px;display:grid;gap:12px">
+        <div style="display:flex;gap:16px;align-items:baseline;flex-wrap:wrap">
+          <span class="num" style="font-size:2.4rem;color:var(--accent)">${String(i+1).padStart(2,"0")}</span>
+          <a href="#/coffee/${r.c.id}"><h3 class="h3">${esc(r.c.name)}</h3></a>
+          <span class="meta">${esc(cname(r.c.country))} · ${esc(r.c.processing)}</span></div>
+        <p style="color:var(--fg-dim);margin:0">${esc(r.c.blurb)}</p>
+        <p class="meta" style="color:var(--leaf)">Matched on: ${r.why.length?esc(r.why.join(", ")):"overall balance"}</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn btn--sm" href="#/coffee/${r.c.id}">Open entry</a>
+          <button class="btn btn--sm" data-cmp="${r.c.id}">Compare</button></div>
+      </article>`).join("")}</div>
+      <button class="btn" id="quizreset" style="margin-top:30px">Start again</button></section>`;
+  }
+  const q=QUIZ[quizStep];
+  return head+`<section class="band wrap"><div class="quiz" style="max-width:760px">
+    <div class="qbar"><i style="width:${(quizStep/QUIZ.length)*100}%"></i></div>
+    <span class="meta">Question ${quizStep+1} of ${QUIZ.length}</span>
+    <h2 class="h2" style="margin:16px 0 30px">${esc(q.q)}</h2>
+    <div style="display:grid;gap:1px;background:var(--line-soft)">
+      ${q.opts.map(o=>`<button class="opt" data-qv="${esc(o.v)}" aria-pressed="${quizAns[q.k]===o.v}">${esc(o.l)}</button>`).join("")}
+    </div>
+    ${quizStep?`<button class="btn btn--sm" id="quizback" style="margin-top:26px">Back</button>`:""}
+  </div></section>`;
+};
+
+/* ── history / about / 404 ─────────────────────────────────── */
+P.history = ()=>`<section class="wrap" style="padding-top:130px">
+    <span class="eyebrow">History</span><h1 class="h1" style="margin:16px 0 14px">Six centuries, documented</h1>
+    <p class="lede">Coffee's early history is genuinely uncertain, and a great deal of what circulates as fact is folklore. Where the record is thin, this timeline says so.</p>
+  </section>
+  <section class="band">
+    <div class="hscroll" tabindex="0" aria-label="Coffee history timeline">
+      ${TIMELINE.map(t=>`<article class="era"><span class="yr">${esc(t.yr)}</span>
+        <h3 class="h3">${esc(t.t)}</h3><p style="color:var(--fg-dim);font-size:.95rem">${esc(t.d)}</p></article>`).join("")}
+    </div>
+    <div class="wrap" style="padding-top:34px"><p class="meta">Drag, scroll or use arrow keys to move through the timeline</p></div>
+  </section>`;
+
+P.about = ()=>`<section class="wrap" style="padding-top:130px">
+    <span class="eyebrow">About</span><h1 class="h1" style="margin:16px 0 14px">How this atlas is built</h1>
+  </section>
+  <section class="band wrap"><div class="split">
+    <div class="prose rv">
+      <p class="lede">World Coffee Atlas is an editorial reference, not a shop and not a marketplace. It describes what is documented about coffee origins, varieties, processing and brewing, and it tries to be honest about the difference between the two kinds of statement it makes.</p>
+      <h3 class="h3" id="sources">What is verified and what is editorial</h3>
+      <p>Country profiles, variety lineages, processing definitions and brewing parameters are drawn from published sources, listed on each page. Sensory values — acidity, body, sweetness, aroma — are <strong>editorial estimates on a 1–10 scale</strong>, shown as such wherever they appear.</p>
+      <p>Entries in the database are <strong>regional profiles</strong>. They describe what a well-made coffee from that region and process typically tastes like. They are not specific lots, and they deliberately carry no farm name, no producer name and no cupping score, because those change every harvest and cannot be verified here.</p>
+      <h3 class="h3">Data model</h3>
+      <p>Every record carries a <code>dataQuality</code> field and a <code>sources</code> array. The store exposes the same read and write methods a PostgreSQL and Prisma backend would: <code>all</code>, <code>get</code>, <code>byCountry</code>, <code>upsert</code>, <code>remove</code>. Replacing the local dataset with API calls requires no change to any view.</p>
+      <h3 class="h3" id="privacy">Privacy</h3>
+      <p>Nothing you do here is sent anywhere. Theme preference, comparison shortlist and any edits you make in the editor are held locally in your own browser session.</p>
+      <h3 class="h3" id="terms">Terms</h3>
+      <p>Content is provided for reference and education. Brewing parameters are starting points; taste and adjust. Coffee names, region names and protected designations belong to their respective authorities and producers.</p>
+    </div>
+    <div class="rv" data-d="1">
+      <div style="border:var(--rule);padding:30px 26px;position:sticky;top:110px">
+        <span class="eyebrow">Reference works</span>
+        <ul style="list-style:none;padding:0;margin:16px 0 0;display:grid;gap:14px">
+          ${Object.values(SRC).map(s=>`<li><a href="${esc(s.url)}" target="_blank" rel="noopener" style="border-bottom:1px solid var(--line)">${esc(s.title)}</a>
+            <div class="meta" style="margin-top:4px">${esc(s.organization)}</div></li>`).join("")}
+        </ul>
+        <div class="rule" style="margin:24px 0"></div>
+        <a class="btn btn--sm" href="#/admin">Open the editor</a>
+      </div></div>
+  </div></section>`;
+
+function notFound(t,b,href,label){
+  return `<section class="wrap" style="padding-top:180px;padding-bottom:120px">
+    ${emptyState(t,b,`<a class="btn" href="${href}">${esc(label)}</a>`)}</section>`;
+}
+
+/* ── admin / editor ────────────────────────────────────────── */
+let editId = null;
+P.admin = ()=>{
+  const e = editId?Store.get(editId):null;
+  const opts=(arr,sel)=>arr.map(v=>`<option ${v===sel?"selected":""}>${esc(v)}</option>`).join("");
+  return `<section class="wrap" style="padding-top:130px">
+    <span class="eyebrow">Editor</span><h1 class="h1" style="margin:16px 0 14px">Manage entries</h1>
+    <p class="lede">Add, edit, publish or delete coffees. Changes are stored in your browser and are visible everywhere in the atlas immediately — the same calls a server-backed admin would make.</p>
+  </section>
+  <section class="band wrap">
+    <form id="admform" novalidate>
+      <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:14px;margin-bottom:22px">
+        <h2 class="h3">${e?"Edit “"+esc(e.name)+"”":"Add a coffee"}</h2>
+        ${e?`<button type="button" class="chip" id="admnew">New entry instead</button>`:""}
+      </div>
+      <div class="form-grid">
+        <div class="field"><label for="f-name">Name</label><input id="f-name" required value="${esc(e?e.name:"")}"><span class="err" id="e-name" hidden>Name is required</span></div>
+        <div class="field"><label for="f-country">Country</label><select id="f-country">${COUNTRIES.map(c=>`<option value="${c.slug}" ${e&&e.country===c.slug?"selected":""}>${esc(c.name)}</option>`).join("")}</select></div>
+        <div class="field"><label for="f-region">Region</label><input id="f-region" required value="${esc(e?e.region:"")}"><span class="err" id="e-region" hidden>Region is required</span></div>
+        <div class="field"><label for="f-species">Species</label><select id="f-species">${opts(["Arabica","Robusta","Liberica","Excelsa"],e?e.species:"Arabica")}</select></div>
+        <div class="field"><label for="f-variety">Variety</label><input id="f-variety" value="${esc(e?e.variety:"")}"></div>
+        <div class="field"><label for="f-proc">Processing</label><select id="f-proc">${opts(PROCESSING.map(p=>p.name),e?e.processing:"Washed")}</select></div>
+        <div class="field"><label for="f-roast">Roast</label><select id="f-roast">${opts(["Light","Medium","Medium-dark","Dark"],e?e.roast:"Medium")}</select></div>
+        <div class="field"><label for="f-harvest">Harvest window</label><input id="f-harvest" value="${esc(e?e.harvest||"":"")}"></div>
+        <div class="field"><label for="f-amin">Altitude min (m)</label><input id="f-amin" type="number" min="0" max="3000" value="${e&&e.altitude?e.altitude.min:1200}"></div>
+        <div class="field"><label for="f-amax">Altitude max (m)</label><input id="f-amax" type="number" min="0" max="3000" value="${e&&e.altitude?e.altitude.max:1800}"><span class="err" id="e-alt" hidden>Max must exceed min</span></div>
+        <div class="field"><label for="f-acid">Acidity 1–10</label><input id="f-acid" type="number" min="1" max="10" value="${e?e.acidity:6}"></div>
+        <div class="field"><label for="f-body">Body 1–10</label><input id="f-body" type="number" min="1" max="10" value="${e?e.body:6}"></div>
+        <div class="field"><label for="f-sweet">Sweetness 1–10</label><input id="f-sweet" type="number" min="1" max="10" value="${e?e.sweetness:7}"></div>
+        <div class="field"><label for="f-aroma">Aroma 1–10</label><input id="f-aroma" type="number" min="1" max="10" value="${e?e.aroma:7}"></div>
+      </div>
+      <div class="form-grid" style="margin-top:16px">
+        <div class="field" style="grid-column:1/-1"><label for="f-notes">Flavour notes, comma separated</label>
+          <input id="f-notes" required value="${esc(e?e.flavorNotes.join(", "):"")}"><span class="err" id="e-notes" hidden>Add at least one note</span></div>
+        <div class="field" style="grid-column:1/-1"><label for="f-blurb">Editorial description</label>
+          <textarea id="f-blurb" rows="3">${esc(e?e.blurb:"")}</textarea></div>
+        <div class="field" style="grid-column:1/-1"><label for="f-src">Source URL, optional</label><input id="f-src" type="url" value="${esc(e&&e.sources&&e.sources[0]?e.sources[0].url:"")}"></div>
+      </div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:26px">
+        <button class="btn btn--solid" type="submit">${e?"Save changes":"Add coffee"}</button>
+        ${e?`<button class="btn" type="button" id="admcancel">Cancel</button>`:""}
+        <button class="btn" type="button" id="admreset" style="margin-left:auto">Restore original dataset</button>
+      </div>
+    </form>
+  </section>
+  <section class="band wrap">
+    ${sectionHead("Entries",Store.raw().length+" records","Unpublished entries stay in the editor and disappear from the public atlas.")}
+    <div class="rowlist">
+      ${Store.raw().map(c=>`<div class="r">
+        <span class="nm">${esc(c.name)}</span>
+        <span class="meta">${esc(cname(c.country))}</span>
+        <span class="tag">${esc(c.processing)}</span>
+        <span class="badge" style="color:${c.published===false?"var(--fg-faint)":"var(--leaf)"}">${c.published===false?"Draft":"Published"}</span>
+        <button class="chip" data-adm-pub="${c.id}">${c.published===false?"Publish":"Unpublish"}</button>
+        <button class="chip" data-adm-edit="${c.id}">Edit</button>
+        <button class="chip" data-adm-del="${c.id}">Delete</button>
+      </div>`).join("")}
+    </div>
+  </section>`;
+};
+function wireAdmin(root){
+  const f = $("#admform",root); if(!f) return;
+  const val=id=>$("#"+id,root).value.trim();
+  f.addEventListener("submit",ev=>{
+    ev.preventDefault();
+    let ok=true;
+    const need=[["f-name","e-name"],["f-region","e-region"],["f-notes","e-notes"]];
+    need.forEach(([i,e])=>{const bad=!val(i);$("#"+e,root).hidden=!bad;if(bad)ok=false});
+    const amin=+val("f-amin"), amax=+val("f-amax");
+    const badAlt = !(amax>amin); $("#e-alt",root).hidden=!badAlt; if(badAlt) ok=false;
+    if(!ok){toast("Check the highlighted fields");return}
+    const clamp=v=>Math.max(1,Math.min(10,+v||1));
+    const id = editId || slugify(val("f-country")+"-"+val("f-name")) || "entry-"+Date.now();
+    const src = val("f-src");
+    Store.upsert({
+      id, name:val("f-name"), country:val("f-country"), region:val("f-region"),
+      species:val("f-species"), variety:val("f-variety")||"Unrecorded", processing:val("f-proc"),
+      roast:val("f-roast"), harvest:val("f-harvest"),
+      altitude:{min:amin,max:amax,unit:"m"},
+      acidity:clamp(val("f-acid")),body:clamp(val("f-body")),sweetness:clamp(val("f-sweet")),aroma:clamp(val("f-aroma")),
+      flavorNotes:val("f-notes").split(",").map(s=>s.trim()).filter(Boolean),
+      blurb:val("f-blurb")||"No editorial description recorded yet.",
+      dataQuality:"user-submitted", published:true,
+      sources: src?[{title:"Submitted source",url:src,organization:"User submitted"}]:[]
+    });
+    toast(editId?"Changes saved":"Coffee added"); editId=null; render();
+  });
+  const b=(sel,fn)=>$$(sel,root).forEach(el=>el.onclick=()=>fn(el));
+  b("[data-adm-edit]",el=>{editId=el.dataset.admEdit;render();window.scrollTo({top:0})});
+  b("[data-adm-del]",el=>{const c=Store.get(el.dataset.admDel);if(confirm(`Delete “${c.name}”? This cannot be undone.`)){Store.remove(c.id);CMP.delete(c.id);renderCmpBar();toast("Entry deleted");render()}});
+  b("[data-adm-pub]",el=>{const c=Store.get(el.dataset.admPub);Store.upsert({id:c.id,published:c.published===false});render()});
+  const nw=$("#admnew",root); if(nw) nw.onclick=()=>{editId=null;render();window.scrollTo({top:0})};
+  const cn=$("#admcancel",root); if(cn) cn.onclick=()=>{editId=null;render()};
+  $("#admreset",root).onclick=()=>{if(confirm("Restore the original dataset and discard your edits?")){Store.reset();editId=null;toast("Dataset restored");render()}};
+}
+
+/* ══════════════════════════════════════════════════════════════
+   SEARCH PALETTE
+   ══════════════════════════════════════════════════════════════ */
+function searchIndex(){
+  const ix=[];
+  Store.all().forEach(c=>ix.push({t:c.name,s:`${cname(c.country)} · ${c.region} · ${c.processing}`,k:"Coffee",
+    href:`#/coffee/${c.id}`,hay:[c.name,cname(c.country),c.region,c.variety,c.processing,c.roast,c.species,...c.flavorNotes].join(" ")}));
+  COUNTRIES.forEach(c=>ix.push({t:c.name,s:c.tagline,k:"Origin",href:`#/origins/${c.slug}`,hay:[c.name,c.tagline,...c.regions,...c.cultivars,c.flavour].join(" ")}));
+  VARIETIES.forEach(v=>ix.push({t:v.name,s:v.origin,k:"Variety",href:`#/varieties/${v.slug}`,hay:[v.name,v.origin,v.flavour,v.lineage].join(" ")}));
+  PROCESSING.forEach(p=>ix.push({t:p.name,s:p.aka,k:"Process",href:`#/processing/${p.slug}`,hay:[p.name,p.aka,p.summary,p.effect].join(" ")}));
+  BREWING.forEach(b=>ix.push({t:b.name,s:b.family,k:"Brewing",href:`#/brewing/${b.slug}`,hay:[b.name,b.family,b.character,b.grind].join(" ")}));
+  FLAVOR_WHEEL.forEach(f=>f.notes.forEach(n=>ix.push({t:n,s:`${f.name} family`,k:"Flavour",href:`#/explore?q=${encodeURIComponent(n)}`,hay:n+" "+f.name})));
+  return ix;
+}
+let IX=[], palSel=0, palList=[];
+function palRender(q){
+  const res=$("#palres");
+  if(!q){
+    palList = [{t:"Explore the database",s:"All entries, filters and sorting",k:"Go",href:"#/explore"},
+      {t:"World map",s:"Origins plotted on the coffee belt",k:"Go",href:"#/origins"},
+      {t:"Flavour wheel",s:"Nine families, 82 descriptors",k:"Go",href:"#/flavor-wheel"},
+      {t:"Find your coffee",s:"Five-question recommendation",k:"Go",href:"#/quiz"},
+      {t:"Compare coffees",s:"Up to four side by side",k:"Go",href:"#/compare"}];
+  } else {
+    const w=q.toLowerCase().split(/\s+/).filter(Boolean);
+    palList = IX.map(i=>{
+      const h=i.hay.toLowerCase();
+      if(!w.every(x=>h.includes(x))) return null;
+      const exact = i.t.toLowerCase().startsWith(w[0])?3:0;
+      return {...i,score:exact+(h.indexOf(w[0])<20?1:0)};
+    }).filter(Boolean).sort((a,b)=>b.score-a.score).slice(0,14);
+  }
+  palSel=0;
+  res.innerHTML = palList.length? palList.map((i,n)=>`<button class="pal-item ${n===0?"on":""}" data-href="${i.href}">
+      <span><span class="t">${esc(i.t)}</span><br><span class="s">${esc(i.s)}</span></span><span class="k">${esc(i.k)}</span></button>`).join("")
+    : `<div class="pal-empty"><p class="serif-it" style="font-size:1.4rem">Nothing matches “${esc(q)}”.</p>
+       <p class="meta">Try an origin, a variety, a process, or a flavour note.</p></div>`;
+  $$(".pal-item",res).forEach(b=>b.onclick=()=>{closePal();go(b.dataset.href)});
+}
+function openPal(){IX=searchIndex();$("#palette").classList.add("open");document.body.classList.add("locked");
+  const i=$("#palinput");i.value="";palRender("");setTimeout(()=>i.focus(),40)}
+function closePal(){$("#palette").classList.remove("open");document.body.classList.remove("locked")}
+
+/* ══════════════════════════════════════════════════════════════
+   ROUTER
+   ══════════════════════════════════════════════════════════════ */
+const NAV=[["Explore","#/explore"],["Origins","#/origins"],["Varieties","#/varieties"],["Processing","#/processing"],["Brewing","#/brewing"],["Flavour","#/flavor-wheel"],["Map","#/origins"]];
+function go(href){ if(location.hash===href) render(); else location.hash=href; }
+function parse(){
+  const raw=(location.hash||"#/").slice(1);
+  const [path,qs]=raw.split("?");
+  const params=Object.fromEntries(new URLSearchParams(qs||""));
+  return {seg:path.split("/").filter(Boolean),params};
+}
+function view(){
+  const {seg,params}=parse();
+  const [a,b]=seg;
+  switch(a){
+    case undefined: return {html:P.home(),title:"World Coffee Atlas — An interactive atlas of the world's coffee"};
+    case "explore": return {html:P.explore(params),title:"Explore coffees — World Coffee Atlas"};
+    case "coffee": return b?{html:P.coffee(b),title:`${(Store.get(b)||{name:"Coffee"}).name} — World Coffee Atlas`,desc:(Store.get(b)||{blurb:""}).blurb}:{html:P.explore(params),title:"Explore coffees"};
+    case "origins": return b?{html:P.origin(b),title:`${cname(b)} — World Coffee Atlas`,desc:(country(b)||{intro:""}).intro}:{html:P.origins(),title:"Origins — World Coffee Atlas"};
+    case "varieties": return b?{html:P.variety(b),title:`${(variety(b)||{name:"Variety"}).name} — World Coffee Atlas`}:{html:P.varieties(),title:"Varieties — World Coffee Atlas"};
+    case "processing": return b?{html:P.process(b),title:`${(process(b)||{name:"Processing"}).name} — World Coffee Atlas`}:{html:P.processing(),title:"Processing — World Coffee Atlas"};
+    case "brewing": return b?{html:P.brew(b),title:`${(brew(b)||{name:"Brewing"}).name} — World Coffee Atlas`}:{html:P.brewing(),title:"Brewing — World Coffee Atlas"};
+    case "flavor-wheel": return {html:P.wheel(),title:"Flavour wheel — World Coffee Atlas"};
+    case "compare": return {html:P.compare(),title:"Compare — World Coffee Atlas"};
+    case "quiz": return {html:P.quiz(),title:"Find your coffee — World Coffee Atlas"};
+    case "history": return {html:P.history(),title:"History — World Coffee Atlas"};
+    case "about": return {html:P.about(),title:"About — World Coffee Atlas"};
+    case "admin": return {html:P.admin(),title:"Editor — World Coffee Atlas"};
+    default: return {html:notFound("Page not found","That address is not part of the atlas.","#/","Back to the atlas"),title:"Not found — World Coffee Atlas"};
+  }
+}
+let cleanup=[];
+function render(){
+  cleanup.forEach(f=>{try{f()}catch(e){}}); cleanup=[];
+  const app=$("#app");
+  let out;
+  try{ out=view(); }
+  catch(err){
+    console.error(err);
+    out={html:notFound("Something went wrong","This page could not be built. The rest of the atlas is unaffected.","#/","Back to the atlas"),title:"Error"};
+  }
+  app.innerHTML=out.html; document.title=out.title;
+  const md=document.querySelector('meta[name="description"]');
+  if(md&&out.desc) md.setAttribute("content",out.desc);
+  const cn=document.querySelector('link[rel="canonical"]');
+  if(cn) cn.setAttribute("href","/"+(location.hash||"#/"));
+  wire(app);
+  const {seg}=parse();
+  $$("#navlinks a, #drawer a").forEach(a=>{
+    const m=a.getAttribute("href").slice(2).split("?")[0].split("/")[0];
+    if(m && seg[0]===m) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current");
+  });
+}
+
+/* ══════════════════════════════════════════════════════════════
+   WIRING
+   ══════════════════════════════════════════════════════════════ */
+function wire(root){
+  /* navigation via cards */
+  $$("[data-nav]",root).forEach(el=>el.addEventListener("click",e=>{
+    if(e.target.closest("a,button[data-cmp]")) return; go(el.dataset.nav);
+  }));
+
+  /* reveal + animated values */
+  const io=new IO(es=>es.forEach(e=>{
+    if(!e.isIntersecting) return;
+    e.target.classList.add("in");
+    $$("[data-w]",e.target).forEach(i=>i.style.width=i.dataset.w+"%");
+    io.unobserve(e.target);
+  }),{rootMargin:"0px 0px -8% 0px",threshold:.08});
+  $$(".rv",root).forEach(el=>io.observe(el));
+  cleanup.push(()=>io.disconnect());
+  $$("[data-w]",root).forEach(i=>{ if(!i.closest(".rv")) requestAnimationFrame(()=>i.style.width=i.dataset.w+"%") });
+
+  /* counters */
+  const co=new IO(es=>es.forEach(e=>{
+    if(!e.isIntersecting) return; const el=e.target, target=+el.dataset.count, sfx=el.dataset.suffix||"";
+    co.unobserve(el);
+    if(reduced()){el.textContent=target+sfx;return}
+    const t0=performance.now(), dur=1500;
+    const step=t=>{const p=Math.min((t-t0)/dur,1);const e2=1-Math.pow(1-p,3);
+      el.textContent=Math.round(target*e2)+(p===1?sfx:"");if(p<1)requestAnimationFrame(step)};
+    requestAnimationFrame(step);
+  }),{threshold:.4});
+  $$("[data-count]",root).forEach(el=>co.observe(el));
+  cleanup.push(()=>co.disconnect());
+
+  /* bean artwork, painted lazily */
+  const bo=new IO(es=>es.forEach(e=>{
+    if(!e.isIntersecting) return;
+    const cv=e.target, c=Store.get(cv.dataset.bean);
+    if(c) paintBeans(cv,c,cv.dataset.dense==="1");
+    bo.unobserve(cv);
+  }),{rootMargin:"200px"});
+  $$("canvas[data-bean]",root).forEach(cv=>bo.observe(cv));
+  cleanup.push(()=>bo.disconnect());
+
+  /* hero */
+  const hero=$("#herocv",root);
+  if(hero){
+    cleanup.push(heroCanvas(hero));
+    const t=$("#hero-t"), eb=$("#hero-eb"), sec=hero.closest(".hero");
+    const onScroll=()=>{
+      const y=window.scrollY;
+      if(y>window.innerHeight) return;
+      const k=Math.min(y/window.innerHeight,1);
+      if(!reduced()){
+        hero.style.transform=`scale(${1+k*.13})`;
+        $$("[data-sp]",t).forEach(s=>s.style.transform=`translateY(${k*-40*(+s.dataset.sp)}px)`);
+        eb.style.opacity=String(1-k*1.6);
+        sec.style.opacity=String(1-k*.7);
+      }
+    };
+    window.addEventListener("scroll",onScroll,{passive:true});
+    cleanup.push(()=>window.removeEventListener("scroll",onScroll));
+  }
+
+  wireMap(root); wireWheel(root); wireAdmin(root);
+
+  /* processing lab */
+  const lab=$("#proclab",root);
+  if(lab){
+    const slug=$("[data-proc]",lab).dataset.proc;
+    $$(".stage",lab).forEach(s=>s.onclick=()=>{procStage=+s.dataset.stage;lab.innerHTML=procLab(slug);wire(lab)});
+  }
+
+  /* filters */
+  const fp=$("#fpanel",root);
+  if(fp){
+    const rerender=()=>{
+      const list=applyFilters(Store.all());
+      $("#results").innerHTML=grid(list,"grid--4");
+      $("#resultcount").textContent=`${list.length} result${list.length===1?"":"s"}`;
+      $("#fptoggle").textContent="Filters"+(activeFilterCount()?` · ${activeFilterCount()}`:"");
+      wire($("#results"));
+    };
+    $("#fptoggle").onclick=e=>{const open=fp.classList.toggle("open");e.target.setAttribute("aria-expanded",open)};
+    $$("[data-fset]",root).forEach(ch=>ch.onclick=()=>{
+      const set=FILTERS[ch.dataset.fset], v=ch.dataset.val;
+      set.has(v)?set.delete(v):set.add(v);
+      ch.setAttribute("aria-pressed",set.has(v)); rerender();
+    });
+    const altR=$("#altr");
+    altR.oninput=()=>{FILTERS.altMin=+altR.value;$("#altv").textContent=FILTERS.altMin?FILTERS.altMin+" m":"Any";rerender()};
+    const ss=$("#sortsel"); ss.value=FILTERS.sort; ss.onchange=()=>{FILTERS.sort=ss.value;rerender()};
+    $("#clearf").onclick=()=>{
+      ["continents","species","processing","roast","flavor"].forEach(k=>FILTERS[k].clear());
+      FILTERS.altMin=0;FILTERS.q="";render();
+    };
+  }
+
+  /* quiz */
+  $$("[data-qv]",root).forEach(b=>b.onclick=()=>{
+    quizAns[QUIZ[quizStep].k]=b.dataset.qv; quizStep++; render(); window.scrollTo({top:0,behavior:reduced()?"auto":"smooth"});
+  });
+  const qb=$("#quizback",root); if(qb) qb.onclick=()=>{quizStep=Math.max(0,quizStep-1);render()};
+  const qr=$("#quizreset",root); if(qr) qr.onclick=()=>{quizStep=0;quizAns={};render()};
+
+  /* comparison buttons */
+  $$("[data-cmp]",root).forEach(b=>b.onclick=e=>{e.stopPropagation();cmpToggle(b.dataset.cmp)});
+
+  /* horizontal drag on timelines */
+  $$(".hscroll",root).forEach(el=>{
+    let down=false,x0=0,l0=0;
+    el.addEventListener("pointerdown",e=>{down=true;x0=e.clientX;l0=el.scrollLeft;el.setPointerCapture(e.pointerId)});
+    el.addEventListener("pointermove",e=>{if(down)el.scrollLeft=l0-(e.clientX-x0)});
+    el.addEventListener("pointerup",()=>down=false);
+    el.addEventListener("pointercancel",()=>down=false);
+  });
+}
+
+/* ══════════════════════════════════════════════════════════════
+   SHELL
+   ══════════════════════════════════════════════════════════════ */
+$("#navlinks").innerHTML = NAV.map(([l,h])=>`<a href="${h}">${l}</a>`).join("");
+$("#drawer").innerHTML = NAV.map(([l,h])=>`<a href="${h}">${l}</a>`).join("")
+  + `<a href="#/compare">Compare</a><a href="#/quiz">Find your coffee</a><a href="#/history">History</a><a href="#/about">About</a>`;
+
+const burger=$("#burger"), drawer=$("#drawer");
+burger.onclick=()=>{
+  const open=drawer.classList.toggle("open");
+  burger.setAttribute("aria-expanded",open); burger.textContent=open?"Close":"Menu";
+  document.body.classList.toggle("locked",open);
+};
+drawer.addEventListener("click",e=>{if(e.target.tagName==="A"){drawer.classList.remove("open");burger.textContent="Menu";burger.setAttribute("aria-expanded",false);document.body.classList.remove("locked")}});
+
+const nav=$("#nav");
+addEventListener("scroll",()=>nav.classList.toggle("small",scrollY>80),{passive:true});
+
+/* theme */
+const themeBtn=$("#themebtn");
+async function setTheme(t,save){
+  document.documentElement.dataset.theme=t;
+  $("#themetxt").textContent = t==="dark"?"Dark":"Light";
+  themeBtn.setAttribute("aria-label",`Switch to ${t==="dark"?"light":"dark"} mode`);
+  if(save){try{await window.storage.set("wca:theme",t)}catch(e){}}
+}
+themeBtn.onclick=()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark",true);
+
+/* search */
+$("#searchbtn").onclick=openPal;
+$("#palclose").onclick=closePal;
+$("#palette").addEventListener("mousedown",e=>{if(e.target.id==="palette")closePal()});
+$("#palinput").addEventListener("input",e=>palRender(e.target.value.trim()));
+addEventListener("keydown",e=>{
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"){e.preventDefault();$("#palette").classList.contains("open")?closePal():openPal();return}
+  if(e.key==="/"&&!/input|textarea|select/i.test(document.activeElement.tagName)){e.preventDefault();openPal();return}
+  if(!$("#palette").classList.contains("open")) return;
+  if(e.key==="Escape"){closePal();return}
+  if(e.key==="ArrowDown"||e.key==="ArrowUp"){
+    e.preventDefault();
+    const items=$$(".pal-item"); if(!items.length) return;
+    palSel=(palSel+(e.key==="ArrowDown"?1:-1)+items.length)%items.length;
+    items.forEach((el,i)=>el.classList.toggle("on",i===palSel));
+    items[palSel].scrollIntoView({block:"nearest"});
+  }
+  if(e.key==="Enter"){const it=palList[palSel];if(it){closePal();go(it.href)}}
+});
+
+/* routing */
+addEventListener("hashchange",()=>{
+  render();
+  const {seg}=parse();
+  const el = location.hash.includes("#map")?$("#map"):null;
+  if(el) el.scrollIntoView({behavior:reduced()?"auto":"smooth"});
+  else window.scrollTo({top:0,behavior:"auto"});
+});
+
+/* boot */
+(async()=>{
+  const bar=$("#loadbar"); let p=0;
+  const tick=setInterval(()=>{p=Math.min(p+18,90);bar.style.width=p+"%"},90);
+  try{
+    const t=await window.storage.get("wca:theme");
+    if(t&&t.value) setTheme(t.value,false);
+    else setTheme(mq("(prefers-color-scheme: light)")?"light":"dark",false);
+  }catch(e){
+    setTheme(mq("(prefers-color-scheme: light)")?"light":"dark",false);
+  }
+  await Store.ready;
+  render();
+  Store.subscribe(()=>{});
+  clearInterval(tick); bar.style.width="100%";
+  setTimeout(()=>{$("#loader").classList.add("done")},220);
+})();
+</script>
+</body>
+</html>
